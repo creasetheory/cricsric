@@ -117,20 +117,24 @@ export default function TournamentPage() {
     <div className="min-h-screen bg-[#090d16] text-slate-100">
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
         <div className="flex items-center justify-between">
-          <Link href="/" className="text-xs text-emerald-400 hover:underline">
-            &larr; Home
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900/80 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+          >
+            <span>&larr;</span>
+            <span>Back to Home</span>
           </Link>
           <div className="flex gap-2">
             <button
               onClick={shareLink}
-              className="rounded-full border border-slate-700 px-3.5 py-1.5 text-xs font-medium hover:bg-slate-800"
+              className="rounded-full border border-slate-700 bg-slate-900/80 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
             >
               {copied ? "Link Copied!" : "Share"}
             </button>
             {isOwner && (
               <button
                 onClick={() => setEditing((v) => !v)}
-                className="rounded-full bg-[#10f473] px-3.5 py-1.5 text-xs font-bold text-neutral-950"
+                className="rounded-full bg-[#10f473] px-4 py-2 text-xs font-bold text-neutral-950 transition hover:opacity-90"
               >
                 {editing ? "Cancel" : "Edit"}
               </button>
@@ -139,12 +143,20 @@ export default function TournamentPage() {
         </div>
 
         {/* Tournament Header */}
-        <div className="space-y-1">
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+        <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/30 p-6 sm:p-8">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-400">
+              {tournament.short_name}
+            </span>
+            <span className="rounded-full border border-slate-700 px-3 py-1 text-xs capitalize text-slate-300">
+              {tournament.status}
+            </span>
+          </div>
+          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
             {tournament.name}
           </h1>
-          <p className="text-xs text-slate-400 sm:text-sm">
-            {matches.length} Matches • {tournament.start_date} – {tournament.end_date} • {tournament.city}
+          <p className="mt-2 text-xs text-slate-400 sm:text-sm">
+            {matches.length} Matches • {tournament.default_overs} Overs • {tournament.start_date} – {tournament.end_date} • {tournament.city}
           </p>
         </div>
 
