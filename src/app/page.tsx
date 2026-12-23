@@ -6,6 +6,7 @@ export const dynamic = "force-dynamic";
 export default async function LandingPage() {
   let tournaments: Array<{
     id: string;
+    slug: string;
     name: string;
     short_name: string;
     city: string | null;
@@ -38,7 +39,7 @@ export default async function LandingPage() {
     const [{ data: tData }, { data: mData }, { data: pData }] = await Promise.all([
       supabase
         .from("tournaments")
-        .select("id, name, short_name, city, status, default_overs")
+        .select("id, slug, name, short_name, city, status, default_overs")
         .order("created_at", { ascending: false })
         .limit(20),
       supabase

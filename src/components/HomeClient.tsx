@@ -8,6 +8,7 @@ import { formatOvers } from "@/core";
 
 interface TournamentItem {
   id: string;
+  slug?: string;
   name: string;
   short_name: string;
   city: string | null;
@@ -253,7 +254,7 @@ export function HomeClient({
                     return (
                       <Link
                         key={t.id}
-                        href={`/tournaments/${t.id}`}
+                        href={`/tournaments/${t.slug ?? t.id}`}
                         className={`flex flex-col justify-between rounded-3xl p-6 transition hover:-translate-y-1 ${colorClass}`}
                       >
                         <div>

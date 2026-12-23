@@ -15,6 +15,7 @@ export default function AdminPage() {
   const [tournaments, setTournaments] = useState<
     Array<{
       id: string;
+      slug: string;
       owner_id: string;
       name: string;
       short_name: string;
@@ -52,7 +53,7 @@ export default function AdminPage() {
     const [{ data: tData }, { data: mData }] = await Promise.all([
       supabase
         .from("tournaments")
-        .select("id, owner_id, name, short_name, status, default_overs, balls_per_over, players_per_side")
+        .select("id, slug, owner_id, name, short_name, status, default_overs, balls_per_over, players_per_side")
         .order("created_at", { ascending: false }),
       supabase
         .from("matches")
@@ -153,7 +154,7 @@ export default function AdminPage() {
                   return (
                     <Link
                       key={t.id}
-                      href={`/tournaments/${t.id}`}
+                      href={`/tournaments/${t.slug ?? t.id}`}
                       className={`flex items-center justify-between rounded-3xl p-5 transition hover:-translate-y-0.5 ${colorClass}`}
                     >
                       <div>
