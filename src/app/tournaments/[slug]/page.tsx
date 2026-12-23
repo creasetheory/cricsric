@@ -198,14 +198,28 @@ function TournamentContent() {
   async function handlePosterUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file || !tournament) return;
-    const cropped = await cropTo4x5(file);
-    const url = await uploadMedia(cropped, "tournaments");
-    await fetch(`/api/tournaments/${tournament.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ poster_url: url }),
-    });
-    loadAll();
+    try {
+      setToast("Uploading poster...");
+      const cropped = await cropTo4x5(file);
+      const url = await uploadMedia(cropped, "tournaments");
+      const res = await fetch(`/api/tournaments/${tournament.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ poster_url: url }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        setToast(err.error ?? "Failed to save poster");
+        setTimeout(() => setToast(""), 3500);
+        return;
+      }
+      setToast("Poster updated!");
+      setTimeout(() => setToast(""), 2500);
+      loadAll();
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : "Poster upload failed");
+      setTimeout(() => setToast(""), 3500);
+    }
   }
 
   async function handleSaveEdit(e: React.FormEvent) {

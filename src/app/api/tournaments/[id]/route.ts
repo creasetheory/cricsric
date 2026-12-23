@@ -27,15 +27,16 @@ export async function PATCH(
   }
 
   const body = await request.json();
+  const updates: Record<string, unknown> = {};
+  if (body.name !== undefined) updates.name = body.name;
+  if (body.city !== undefined) updates.city = body.city;
+  if (body.status !== undefined) updates.status = body.status;
+  if (body.description !== undefined) updates.description = body.description;
+  if (body.poster_url !== undefined) updates.poster_url = body.poster_url;
+
   const { error } = await supabase
     .from("tournaments")
-    .update({
-      name: body.name,
-      city: body.city,
-      status: body.status,
-      description: body.description,
-      poster_url: body.poster_url,
-    })
+    .update(updates)
     .eq("id", id);
 
   if (error) {
