@@ -34,9 +34,23 @@ interface CommentaryRow {
   };
 }
 
+const MATCH_TABS = [
+  "Summary",
+  "Scorecard",
+  "Commentary",
+  "Analysis",
+  "Heroes",
+  "MVP",
+  "Teams",
+  "Gallery",
+] as const;
+
+type MatchTab = (typeof MATCH_TABS)[number];
+
 export default function MatchPage() {
   const { id } = useParams<{ id: string }>();
   const supabase = createClient();
+  const [activeTab, setActiveTab] = useState<MatchTab>("Summary");
   const [state, setState] = useState<MatchState | null>(null);
   const [youtubeUrl, setYoutubeUrl] = useState<string | null>(null);
   const [syncDelaySec, setSyncDelaySec] = useState(0);
@@ -138,7 +152,16 @@ export default function MatchPage() {
               Reconnecting...
             </span>
           )}
+          {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
         </div>
+      )}
+    </div>
         <div className="flex items-center gap-2 text-xs">
           <span className="text-slate-400">Viewer sync delay:</span>
           {[0, 3, 5, 10].map((s) => (
@@ -154,8 +177,26 @@ export default function MatchPage() {
               {s}s
             </button>
           ))}
+          {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
         </div>
-      </div>
+      )}
+    </div>
+        {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
 
       {embed && (
         <div className="aspect-video w-full overflow-hidden rounded-2xl border border-slate-800 bg-black">
@@ -165,7 +206,16 @@ export default function MatchPage() {
             allow="autoplay; encrypted-media"
             allowFullScreen
           />
+          {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
         </div>
+      )}
+    </div>
       )}
 
       {/* Scoreboard */}
@@ -174,14 +224,41 @@ export default function MatchPage() {
           <div>
             <div className="text-xs uppercase tracking-wider text-emerald-400">
               Innings {inn.inningsNumber} • {state.status.replace("_", " ")}
-            </div>
+              {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
             <div className="mt-1 font-mono text-4xl font-bold">
               {inn.runs}/{inn.wickets}{" "}
               <span className="text-lg font-normal text-slate-400">
                 ({formatOvers(inn.legalBalls, state.rules.ballsPerOver)} ov)
               </span>
-            </div>
-          </div>
+              {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
+            {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
           <div className="text-right font-mono text-sm text-slate-300">
             <div>CRR: {calcRunRate(inn.runs, inn.legalBalls, state.rules.ballsPerOver)}</div>
             {inn.target && (
@@ -194,13 +271,49 @@ export default function MatchPage() {
                   state.rules.overs,
                   state.rules.ballsPerOver
                 )}
-              </div>
+                {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
             )}
             <div className="text-xs text-slate-400">
               Partnership: {partnershipRuns} ({partnershipBalls})
-            </div>
-          </div>
+              {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
         </div>
+      )}
+    </div>
+            {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
+          {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
 
         {/* This Over */}
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
@@ -213,7 +326,42 @@ export default function MatchPage() {
               {b}
             </span>
           ))}
+          {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
         </div>
+      )}
+    </div>
+        {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
+
+      {/* Match Tabs */}
+      <div className="flex gap-4 overflow-x-auto border-b border-slate-800 text-sm">
+        {MATCH_TABS.map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`whitespace-nowrap border-b-2 pb-2.5 font-medium transition ${
+              activeTab === tab
+                ? "border-emerald-400 text-emerald-400"
+                : "border-transparent text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            {tab}
+          </button>
+        ))}
       </div>
 
       {/* Full Scorecard */}
@@ -237,10 +385,37 @@ export default function MatchPage() {
                 <span className="font-mono">
                   {b.runs} ({b.balls}) • SR {calcStrikeRate(b.runs, b.balls)}
                 </span>
-              </div>
-            ))}
-          </div>
+                {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
         </div>
+      )}
+    </div>
+            ))}
+            {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
+          {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
 
         <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
           <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -255,11 +430,47 @@ export default function MatchPage() {
                   {bw.maidens}-{bw.runsConceded}-{bw.wickets} • Econ{" "}
                   {calcEconomy(bw.runsConceded, bw.legalBalls, state.rules.ballsPerOver)}
                 </span>
-              </div>
-            ))}
-          </div>
+                {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
         </div>
-      </div>
+      )}
+    </div>
+            ))}
+            {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
+          {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
+        {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
 
       {/* Fall of Wickets */}
       {fowList.length > 0 && (
@@ -273,15 +484,42 @@ export default function MatchPage() {
                 {idx + 1}. {b.playerId} ({b.runs})
               </span>
             ))}
-          </div>
+            {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
         </div>
+      )}
+    </div>
+          {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
       )}
 
       {/* Ball-by-Ball Commentary */}
       <section className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
         <div className="sr-only" aria-live="polite">
           {announcement}
+          {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
         </div>
+      )}
+    </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">Ball-by-Ball Commentary</h3>
           <div className="flex gap-1.5 text-xs">
@@ -298,8 +536,26 @@ export default function MatchPage() {
                 {tab}
               </button>
             ))}
-          </div>
+            {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
         </div>
+      )}
+    </div>
+          {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
+    </div>
 
         <div className="space-y-2">
           {ballsFeed
@@ -358,7 +614,16 @@ export default function MatchPage() {
                 </motion.div>
               );
             })}
+          {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
         </div>
+      )}
+    </div>
 
         {ballsFeed.length >= limit && (
           <button
@@ -369,6 +634,15 @@ export default function MatchPage() {
           </button>
         )}
       </section>
+      {(activeTab === "Analysis" ||
+        activeTab === "Heroes" ||
+        activeTab === "MVP" ||
+        activeTab === "Teams" ||
+        activeTab === "Gallery") && (
+        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
+          {activeTab} will populate as the match progresses.
+        </div>
+      )}
     </div>
   );
 }
