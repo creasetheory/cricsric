@@ -169,51 +169,23 @@ export default function AdminPage() {
                 Max 4 tournaments reached
               </span>
             ) : (
-              <button
-                onClick={() =>
-                  setActiveForm(activeForm === "tournament" ? "none" : "tournament")
-                }
+              <Link
+                href="/admin/tournaments/new"
                 className="rounded-full bg-[#10f473] px-5 py-2.5 text-xs font-bold text-neutral-950 transition hover:opacity-90"
               >
-                {activeForm === "tournament" ? "Close Tournament Form" : "+ Setup Tournament"}
-              </button>
+                + Setup Tournament
+              </Link>
             )}
 
             {tournaments.length > 0 && (
-              <button
-                onClick={() =>
-                  setActiveForm(activeForm === "match" ? "none" : "match")
-                }
+              <Link
+                href="/admin/matches/new"
                 className="rounded-full bg-[#3898ff] px-5 py-2.5 text-xs font-bold text-neutral-950 transition hover:opacity-90"
               >
-                {activeForm === "match" ? "Close Match Form" : "+ Create Match"}
-              </button>
+                + Create Match
+              </Link>
             )}
           </div>
-
-          {activeForm === "tournament" && (
-            <div className="rounded-3xl border border-slate-800 bg-slate-950/90 p-2 shadow-2xl">
-              <TournamentWizard
-                userId={user.id}
-                onCreated={() => {
-                  setActiveForm("none");
-                  loadData();
-                }}
-              />
-            </div>
-          )}
-
-          {activeForm === "match" && tournaments.length > 0 && (
-            <div className="rounded-3xl border border-slate-800 bg-slate-950/90 p-2 shadow-2xl">
-              <MatchWizard
-                tournaments={tournaments}
-                onCreated={() => {
-                  setActiveForm("none");
-                  loadData();
-                }}
-              />
-            </div>
-          )}
         </div>
       ) : (
         <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 text-sm text-slate-300">
