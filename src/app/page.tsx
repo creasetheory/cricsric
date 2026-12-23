@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { formatOvers } from "@/core";
+import { LandingAuthButtons } from "@/components/LandingAuthButtons";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,40 @@ export default async function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#090d16] text-slate-100">
-      <header className="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur">
+      {/* Mobile App Welcome Screen */}
+      <div className="flex min-h-screen flex-col justify-between px-6 py-10 md:hidden">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-lg font-black text-slate-950">
+            CS
+          </span>
+          <span className="text-xl font-bold tracking-tight">CricSric</span>
+        </div>
+
+        <div className="my-auto space-y-5">
+          <div className="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
+            Live Cricket Scoring
+          </div>
+          <h1 className="text-3xl font-extrabold tracking-tight">
+            Score every ball. Stream like a pro.
+          </h1>
+          <p className="text-sm leading-relaxed text-slate-400">
+            Ball-by-ball scoring, instant OBS overlays, Hinglish commentary, and live match scorecards.
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          <LandingAuthButtons fullWidth />
+          <a
+            href="#matches"
+            className="block w-full rounded-xl border border-slate-800 py-3 text-center text-sm font-medium text-slate-300"
+          >
+            Browse Live Matches
+          </a>
+        </div>
+      </div>
+
+      {/* Desktop Website Landing */}
+      <header className="hidden border-b border-slate-800/80 bg-slate-950/70 backdrop-blur md:block">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <Link href="/" className="flex items-center gap-2">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 font-bold text-slate-950">
@@ -60,24 +94,22 @@ export default async function LandingPage() {
             <span className="text-lg font-bold tracking-tight">CricSric</span>
           </Link>
           <nav className="flex items-center gap-3 text-sm">
-            <Link
-              href="/admin"
-              className="rounded-lg bg-emerald-500 px-3.5 py-2 font-semibold text-slate-950 transition hover:bg-emerald-400"
-            >
-              Manager Console
-            </Link>
+            <LandingAuthButtons />
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-10 px-4 py-8">
-        <section className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 to-slate-950 p-6 sm:p-8">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+      <main id="matches" className="mx-auto max-w-6xl space-y-10 px-4 py-8 pb-20 md:pb-8">
+        <section className="hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 to-slate-950 p-8 md:block">
+          <h1 className="text-3xl font-bold tracking-tight">
             Live Cricket Scoring &amp; Broadcast
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-400 sm:text-base">
+          <p className="mt-2 max-w-2xl text-base text-slate-400">
             Ball-by-ball scoring, sub-second OBS overlays, Hinglish AI commentary, and stadium scoreboards.
           </p>
+          <div className="mt-5">
+            <LandingAuthButtons />
+          </div>
         </section>
 
         <section className="space-y-4">
