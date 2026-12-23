@@ -286,6 +286,62 @@ export function HomeClient({
                 </div>
               )}
             </section>
+
+            {/* Live & Recent Matches */}
+            <section className="space-y-5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-bold text-white">
+                  Live &amp; Recent Matches
+                </h2>
+                <Link
+                  href="/matches"
+                  className="text-xs font-semibold text-emerald-400 hover:underline"
+                >
+                  View all &rarr;
+                </Link>
+              </div>
+              {matches.length === 0 ? (
+                <div className="rounded-3xl border border-dashed border-neutral-800 p-8 text-center text-sm text-neutral-400">
+                  No matches yet.
+                </div>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {matches.map((m) => {
+                    const inn =
+                      m.state?.currentInnings === 2 && m.state?.innings2
+                        ? m.state.innings2
+                        : m.state?.innings1;
+                    return (
+                      <Link
+                        key={m.id}
+                        href={`/match/${m.id}`}
+                        className="rounded-3xl border border-neutral-800 bg-neutral-900/70 p-5 transition hover:border-emerald-500/50"
+                      >
+                        <div className="flex justify-between text-xs text-neutral-400">
+                          <span className="font-semibold uppercase text-emerald-400">
+                            {m.status.replace("_", " ")}
+                          </span>
+                          <span>{m.overs} overs</span>
+                        </div>
+                        <div className="mt-3 flex items-center justify-between text-base font-bold text-white">
+                          <span>{m.team_a?.short_code ?? "TMA"}</span>
+                          <span className="text-xs font-normal text-neutral-500">vs</span>
+                          <span>{m.team_b?.short_code ?? "TMB"}</span>
+                        </div>
+                        {inn && (
+                          <div className="mt-2 font-mono text-xl font-extrabold text-white">
+                            {inn.runs}/{inn.wickets}{" "}
+                            <span className="text-xs font-normal text-neutral-400">
+                              ({formatOvers(inn.legalBalls)})
+                            </span>
+                          </div>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
           </main>
 
           <footer className="mt-16 border-t border-neutral-900 py-8 text-center text-xs text-neutral-500">
