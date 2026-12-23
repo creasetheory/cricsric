@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Pencil } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { profileSchema, type ProfileFormValues } from "@/lib/schemas/forms";
 
@@ -16,6 +17,8 @@ export function ProfileStep({ userId, email, onSaved }: ProfileStepProps) {
   const supabase = createClient();
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [savedProfile, setSavedProfile] = useState<ProfileFormValues | null>(null);
+  const [editing, setEditing] = useState(false);
 
   const {
     register,
@@ -34,8 +37,12 @@ export function ProfileStep({ userId, email, onSaved }: ProfileStepProps) {
       .eq("id", userId)
       .single()
       .then(({ data }) => {
-        if (data) {
-          reset({ name: data.name ?? "", phone: data.phone ?? "" });
+        if (data && data.name && data.phone) {
+          const prof = { name: data.name, phone: data.phone };
+          setSavedProfile(prof);
+          reset(prof);
+        } else {
+          setEditing(true);
         }
       });
   }, [userId, reset]);
@@ -54,7 +61,34 @@ export function ProfileStep({ userId, email, onSaved }: ProfileStepProps) {
       setErrorMsg(error.message);
       return;
     }
+    setSavedProfile(values);
+    setEditing(false);
     onSaved();
+  }
+
+  if (savedProfile && !editing) {
+    return (
+      <div className="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+        <div>
+          <div className="text-xs font-medium uppercase tracking-wider text-emerald-400">
+            Manager Profile
+          </div>
+          <div className="mt-1 text-base font-bold text-white">
+            {savedProfile.name}
+          </div>
+          <div className="text-xs text-slate-400">{savedProfile.phone}</div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+          title="Edit profile"
+        >
+          <Pencil className="h-3.5 w-3.5" />
+          <span>Edit</span>
+        </button>
+      </div>
+    );
   }
 
   return (
