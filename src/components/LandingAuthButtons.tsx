@@ -9,6 +9,13 @@ export function LandingAuthButtons({ fullWidth = false }: { fullWidth?: boolean 
   const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    if (code) {
+      window.location.replace(`/auth/callback?code=${encodeURIComponent(code)}&next=/admin`);
+      return;
+    }
+
     supabase.auth.getSession().then(({ data }) => {
       setSignedIn(Boolean(data.session?.user));
     });
