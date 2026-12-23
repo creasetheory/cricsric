@@ -172,10 +172,8 @@ export function HomeClient({
         </div>
       )}
 
-      {/* LANDING PAGE (shown only when NOT signed in) */}
-      {!user && (
-        <>
-          <main className="mx-auto max-w-6xl space-y-14 px-4 py-12">
+      {/* LANDING / HOME PAGE */}
+      <main className="mx-auto max-w-6xl space-y-14 px-4 py-12">
             {/* Hero */}
             <section className="flex flex-col items-center space-y-6 text-center">
               <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black shadow-lg">
@@ -219,13 +217,23 @@ export function HomeClient({
                   <span className="rounded-full bg-neutral-800 px-3.5 py-1.5 text-neutral-300">
                     Live ({matches.length})
                   </span>
-                  <button
-                    onClick={signIn}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold text-black transition hover:scale-105"
-                    title="Sign in"
-                  >
-                    ↗
-                  </button>
+                  {user ? (
+                    <Link
+                      href="/admin"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold text-black transition hover:scale-105"
+                      title="Manager Console"
+                    >
+                      ↗
+                    </Link>
+                  ) : (
+                    <button
+                      onClick={signIn}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold text-black transition hover:scale-105"
+                      title="Sign in"
+                    >
+                      ↗
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -282,95 +290,6 @@ export function HomeClient({
           <footer className="mt-16 border-t border-neutral-900 py-8 text-center text-xs text-neutral-500">
             CricSric — Built for local &amp; broadcast cricket tournaments.
           </footer>
-        </>
-      )}
-
-      {/* SIGNED-IN HOME VIEW (Landing page hidden) */}
-      {user && (
-        <main className="mx-auto max-w-6xl space-y-10 px-4 py-8 pb-20 md:pb-10">
-          <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold">Public Tournaments</h2>
-              <Link
-                href="/admin"
-                className="text-xs font-semibold text-emerald-400 hover:underline"
-              >
-                + Setup Tournament
-              </Link>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {tournaments.map((t) => (
-                <Link
-                  key={t.id}
-                  href={`/tournaments/${t.id}`}
-                  className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 transition hover:border-emerald-500/50"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold">{t.name}</span>
-                    <span className="rounded bg-slate-800 px-2 py-0.5 text-xs text-emerald-400">
-                      {t.short_name}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-400">
-                    {t.city || "City TBD"} • {t.status}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className="text-xl font-bold">Live &amp; Recent Matches</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {matches.map((m) => {
-                const inn =
-                  m.state?.currentInnings === 2 && m.state?.innings2
-                    ? m.state.innings2
-                    : m.state?.innings1;
-                return (
-                  <Link
-                    key={m.id}
-                    href={`/match/${m.id}`}
-                    className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 transition hover:border-sky-500/50"
-                  >
-                    <div className="flex justify-between text-xs text-slate-400">
-                      <span className="text-emerald-400 uppercase">{m.status}</span>
-                      <span>{m.overs} ov</span>
-                    </div>
-                    <div className="mt-2 flex justify-between font-semibold">
-                      <span>{m.team_a?.short_code ?? "TMA"}</span>
-                      <span className="text-xs text-slate-500">vs</span>
-                      <span>{m.team_b?.short_code ?? "TMB"}</span>
-                    </div>
-                    {inn && (
-                      <div className="mt-2 font-mono text-lg font-bold">
-                        {inn.runs}/{inn.wickets} ({formatOvers(inn.legalBalls)})
-                      </div>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className="text-xl font-bold">Top Players</h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {players.map((p) => (
-                <div
-                  key={p.id}
-                  className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5 text-sm"
-                >
-                  <div className="font-semibold">{p.name}</div>
-                  <div className="mt-0.5 text-xs text-slate-400">
-                    {p.team?.short_code ?? "TEAM"} • {p.role}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        </main>
-      )}
     </div>
   );
 }
