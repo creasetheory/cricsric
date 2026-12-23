@@ -11,6 +11,7 @@ export default function AdminPage() {
   const supabase = createClient();
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [activeForm, setActiveForm] = useState<"none" | "tournament" | "match">("none");
   const [tournaments, setTournaments] = useState<
     Array<{
       id: string;
@@ -161,16 +162,57 @@ export default function AdminPage() {
             </div>
           </section>
 
-          {tournaments.filter((t) => t.owner_id === user.id).length >= 4 ? (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-300">
-              You have reached the maximum of 4 tournaments for now.
+          {/* Action Buttons */}
+          <div className="flex flex-wrap gap-3">
+            {tournaments.filter((t) => t.owner_id === user.id).length >= 4 ? (
+              <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-300">
+                Max 4 tournaments reached
+              </span>
+            ) : (
+              <button
+                onClick={() =>
+                  setActiveForm(activeForm === "tournament" ? "none" : "tournament")
+                }
+                className="rounded-full bg-[#10f473] px-5 py-2.5 text-xs font-bold text-neutral-950 transition hover:opacity-90"
+              >
+                {activeForm === "tournament" ? "Close Tournament Form" : "+ Setup Tournament"}
+              </button>
+            )}
+
+            {tournaments.length > 0 && (
+              <button
+                onClick={() =>
+                  setActiveForm(activeForm === "match" ? "none" : "match")
+                }
+                className="rounded-full bg-[#3898ff] px-5 py-2.5 text-xs font-bold text-neutral-950 transition hover:opacity-90"
+              >
+                {activeForm === "match" ? "Close Match Form" : "+ Create Match"}
+              </button>
+            )}
+          </div>
+
+          {activeForm === "tournament" && (
+            <div className="rounded-3xl border border-slate-800 bg-slate-950/90 p-2 shadow-2xl">
+              <TournamentWizard
+                userId={user.id}
+                onCreated={() => {
+                  setActiveForm("none");
+                  loadData();
+                }}
+              />
             </div>
-          ) : (
-            <TournamentWizard userId={user.id} onCreated={loadData} />
           )}
 
-          {tournaments.length > 0 && (
-            <MatchWizard tournaments={tournaments} onCreated={loadData} />
+          {activeForm === "match" && tournaments.length > 0 && (
+            <div className="rounded-3xl border border-slate-800 bg-slate-950/90 p-2 shadow-2xl">
+              <MatchWizard
+                tournaments={tournaments}
+                onCreated={() => {
+                  setActiveForm("none");
+                  loadData();
+                }}
+              />
+            </div>
           )}
         </div>
       ) : (
