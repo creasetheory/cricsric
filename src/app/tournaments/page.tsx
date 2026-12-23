@@ -75,7 +75,11 @@ export default function TournamentsPage() {
       </div>
 
       {loading ? (
-        <div className="text-sm text-slate-400">Loading tournaments...</div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="h-28 animate-pulse rounded-2xl bg-slate-900" />
+          ))}
+        </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
           No tournaments found.

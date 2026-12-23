@@ -76,7 +76,16 @@ export default function AdminPage() {
   }
 
   if (loading) {
-    return <div className="p-8 text-sm text-slate-400">Loading...</div>;
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+        <div className="h-14 animate-pulse rounded-2xl bg-slate-900" />
+        <div className="h-24 animate-pulse rounded-2xl bg-slate-900" />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="h-28 animate-pulse rounded-3xl bg-slate-900" />
+          <div className="h-28 animate-pulse rounded-3xl bg-slate-900" />
+        </div>
+      </div>
+    );
   }
 
   return (

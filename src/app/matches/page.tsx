@@ -113,7 +113,11 @@ function MatchesContent() {
       </div>
 
       {loading ? (
-        <div className="text-sm text-slate-400">Loading matches...</div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="h-36 animate-pulse rounded-xl bg-slate-900" />
+          ))}
+        </div>
       ) : grouped.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
           No {activeTab} matches found.
