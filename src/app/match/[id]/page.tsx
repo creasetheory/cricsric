@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeft, LayoutList, Share2, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
 import { createClient } from "@/lib/supabase/client";
+import { AnimatedGround } from "@/components/match/AnimatedGround";
 import {
   calcEconomy,
   calcRequiredRunRate,
@@ -15,11 +17,14 @@ import {
   type MatchState,
 } from "@/core";
 
-function toEmbedUrl(url: string | null): string | null {
-  if (!url) return null;
-  const match = url.match(/(?:v=|youtu\.be\/|live\/)([a-zA-Z0-9_-]{11})/);
-  return match ? `https://www.youtube.com/embed/${match[1]}?autoplay=1&mute=1` : null;
-}
+const TABS = [
+  { id: "live", label: "Live" },
+  { id: "scorecard", label: "Scorecard" },
+  { id: "squad", label: "Squad" },
+  { id: "analysis", label: "Analysis" },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
 
 interface CommentaryRow {
   id: string;
@@ -35,38 +40,51 @@ interface CommentaryRow {
   };
 }
 
-const MATCH_TABS = [
-  "Summary",
-  "Scorecard",
-  "Commentary",
-  "Analysis",
-  "Heroes",
-  "MVP",
-  "Teams",
-  "Gallery",
-] as const;
-
-type MatchTab = (typeof MATCH_TABS)[number];
-
-export default function MatchPage() {
+function MatchContent() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const activeTab = (searchParams.get("tab") ?? "live") as TabId;
   const supabase = createClient();
-  const [activeTab, setActiveTab] = useState<MatchTab>("Summary");
+
   const [state, setState] = useState<MatchState | null>(null);
-  const [youtubeUrl, setYoutubeUrl] = useState<string | null>(null);
-  const [syncDelaySec, setSyncDelaySec] = useState(0);
-  const [reconnecting, setReconnecting] = useState(false);
+  const [teamA, setTeamA] = useState<{ name: string; short_code: string }>({
+    name: "Team A",
+    short_code: "TMA",
+  });
+  const [teamB, setTeamB] = useState<{ name: string; short_code: string }>({
+    name: "Team B",
+    short_code: "TMB",
+  });
   const [ballsFeed, setBallsFeed] = useState<CommentaryRow[]>([]);
-  const [filter, setFilter] = useState<"all" | "boundaries" | "wickets">("all");
-  const [limit, setLimit] = useState(30);
-  const [announcement, setAnnouncement] = useState("");
+  const [squads, setSquads] = useState<
+    Array<{ id: string; team_id: string; is_captain: boolean; is_keeper: boolean; player: { name: string; role: string } | null }>
+  >([]);
+  const [animationView, setAnimationView] = useState(false);
+  const [reconnecting, setReconnecting] = useState(false);
+  const [toast, setToast] = useState("");
   const latestVersionRef = useRef<number>(0);
 
+  useEffect(() => {
+    const saved = localStorage.getItem("cricsric_match_view");
+    if (saved === "animation") setAnimationView(true);
+  }, []);
+
+  function toggleView() {
+    setAnimationView((prev) => {
+      const next = !prev;
+      localStorage.setItem("cricsric_match_view", next ? "animation" : "classic");
+      return next;
+    });
+  }
+
   const fetchSnapshot = useCallback(async () => {
-    const [{ data }, { data: bData }] = await Promise.all([
+    const [{ data }, { data: bData }, { data: sqData }] = await Promise.all([
       supabase
         .from("matches")
-        .select("id, overs, status, team_a_id, team_b_id, state, youtube_url, viewer_sync_delay_seconds")
+        .select(
+          "id, overs, status, team_a_id, team_b_id, state, team_a:teams!matches_team_a_id_fkey(name, short_code), team_b:teams!matches_team_b_id_fkey(name, short_code)"
+        )
         .eq("id", id)
         .single(),
       supabase
@@ -74,45 +92,50 @@ export default function MatchPage() {
         .select("id, ball_order, commentary, payload")
         .eq("match_id", id)
         .order("ball_order", { ascending: false })
-        .limit(limit),
+        .limit(60),
+      supabase
+        .from("match_squads")
+        .select("id, team_id, is_captain, is_keeper, player:players(name, role)")
+        .eq("match_id", id),
     ]);
-    if (data?.state) {
-      setState(data.state as MatchState);
-    } else if (data) {
-      setState({
-        matchId: id,
-        status: (data.status as MatchState["status"]) ?? "scheduled",
-        rules: {
-          overs: data.overs ?? 20,
-          ballsPerOver: 6,
-          playersPerSide: 11,
-          wideRuns: 1,
-          noBallRuns: 1,
-          freeHit: true,
-          lastManStands: false,
-        },
-        currentInnings: 1,
-        innings1: createInitialInningsState(
-          1,
-          data.team_a_id ?? "Team A",
-          data.team_b_id ?? "Team B",
-          "Opener 1",
-          "Opener 2",
-          "Bowler 1"
-        ),
-        innings2: null,
-      });
+
+    if (data) {
+      const ta = data.team_a as unknown as { name: string; short_code: string } | null;
+      const tb = data.team_b as unknown as { name: string; short_code: string } | null;
+      if (ta) setTeamA(ta);
+      if (tb) setTeamB(tb);
+
+      if (data.state) {
+        setState(data.state as MatchState);
+      } else {
+        setState({
+          matchId: id,
+          status: (data.status as MatchState["status"]) ?? "scheduled",
+          rules: {
+            overs: data.overs ?? 20,
+            ballsPerOver: 6,
+            playersPerSide: 11,
+            wideRuns: 1,
+            noBallRuns: 1,
+            freeHit: true,
+            lastManStands: false,
+          },
+          currentInnings: 1,
+          innings1: createInitialInningsState(
+            1,
+            data.team_a_id ?? "Team A",
+            data.team_b_id ?? "Team B",
+            "Opener 1",
+            "Opener 2",
+            "Bowler 1"
+          ),
+          innings2: null,
+        });
+      }
     }
-    if (data?.youtube_url) setYoutubeUrl(data.youtube_url);
-    if (typeof data?.viewer_sync_delay_seconds === "number") {
-      setSyncDelaySec(data.viewer_sync_delay_seconds);
-    }
-    if (bData) {
-      setBallsFeed(bData as CommentaryRow[]);
-      const latest = (bData as CommentaryRow[])[0];
-      if (latest?.commentary) setAnnouncement(latest.commentary);
-    }
-  }, [id, limit, supabase]);
+    if (bData) setBallsFeed(bData as CommentaryRow[]);
+    if (sqData) setSquads(sqData as unknown as typeof squads);
+  }, [id, supabase]);
 
   useEffect(() => {
     fetchSnapshot();
@@ -123,553 +146,392 @@ export default function MatchPage() {
         const version = Number(payload?.version ?? 0);
         if (version <= latestVersionRef.current) return;
         latestVersionRef.current = version;
-        const next = payload.state as MatchState;
-        if (syncDelaySec > 0) {
-          setTimeout(() => {
-            setState(next);
-            fetchSnapshot();
-          }, syncDelaySec * 1000);
-        } else {
-          setState(next);
-          fetchSnapshot();
-        }
+        setState(payload.state as MatchState);
+        fetchSnapshot();
       })
       .subscribe((status) => {
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
           setReconnecting(true);
-        } else if (status === "SUBSCRIBED") {
-          if (reconnecting) {
-            setReconnecting(false);
-            fetchSnapshot();
-          }
+        } else if (status === "SUBSCRIBED" && reconnecting) {
+          setReconnecting(false);
+          fetchSnapshot();
         }
       });
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [id, syncDelaySec, fetchSnapshot, reconnecting, supabase]);
+  }, [id, fetchSnapshot, reconnecting, supabase]);
+
+  async function handleShare() {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${teamA.short_code} vs ${teamB.short_code}`,
+          url,
+        });
+        return;
+      } catch {
+        // Fallback
+      }
+    }
+    await navigator.clipboard?.writeText(url);
+    setToast("Link copied");
+    setTimeout(() => setToast(""), 2000);
+  }
 
   if (!state) {
-    return <div className="p-6 text-sm text-slate-400">Loading match...</div>;
+    return (
+      <div className="mx-auto max-w-4xl space-y-4 px-4 py-8">
+        <div className="h-12 animate-pulse rounded-xl bg-slate-900" />
+        <div className="h-36 animate-pulse rounded-2xl bg-slate-900" />
+      </div>
+    );
   }
 
   const inn =
     state.currentInnings === 2 && state.innings2
       ? state.innings2
       : state.innings1;
-  const embed = toEmbedUrl(youtubeUrl);
-
+  const oversStr = formatOvers(inn.legalBalls, state.rules.ballsPerOver);
   const striker = inn.batters[inn.strikerId];
   const nonStriker = inn.batters[inn.nonStrikerId];
   const partnershipRuns = (striker?.runs ?? 0) + (nonStriker?.runs ?? 0);
   const partnershipBalls = (striker?.balls ?? 0) + (nonStriker?.balls ?? 0);
-
   const fowList = Object.values(inn.batters).filter((b) => b.isOut);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="text-xs text-emerald-400 hover:underline">
-            &larr; All Matches
-          </Link>
-          {reconnecting && (
-            <span className="rounded bg-amber-500/20 px-2 py-0.5 text-xs text-amber-300">
-              Reconnecting...
+    <div className="min-h-screen bg-[#090d16] text-slate-100">
+      {/* Sticky Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/matches"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-800 bg-slate-900 text-slate-200 hover:bg-slate-800"
+              aria-label="Back to matches"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+            <span className="font-bold tracking-tight">
+              {teamA.short_code} vs {teamB.short_code}
             </span>
-          )}
-          {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-slate-400">Viewer sync delay:</span>
-          {[0, 3, 5, 10].map((s) => (
+            {reconnecting && (
+              <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] text-amber-300">
+                Reconnecting
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
             <button
-              key={s}
-              onClick={() => setSyncDelaySec(s)}
-              className={`rounded px-2 py-1 ${
-                syncDelaySec === s
-                  ? "bg-emerald-500 font-semibold text-slate-950"
-                  : "bg-slate-800 text-slate-300"
+              onClick={toggleView}
+              aria-label={
+                animationView
+                  ? "Switch to Classic View"
+                  : "Switch to Animation View"
+              }
+              title={animationView ? "Classic View" : "Animation View"}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
+                animationView
+                  ? "border-emerald-500 bg-emerald-500/20 text-emerald-400"
+                  : "border-slate-800 bg-slate-900 text-slate-200 hover:bg-slate-800"
               }`}
             >
-              {s}s
+              {animationView ? (
+                <LayoutList className="h-4 w-4" />
+              ) : (
+                <Sparkles className="h-4 w-4" />
+              )}
+            </button>
+            <button
+              onClick={handleShare}
+              aria-label="Share match"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-800 bg-slate-900 text-slate-200 hover:bg-slate-800"
+            >
+              <Share2 className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* 4 Tabs */}
+        <div className="mx-auto flex max-w-4xl gap-6 px-4 text-sm">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => router.replace(`/match/${id}?tab=${t.id}`)}
+              className={`border-b-2 pb-2.5 font-medium transition ${
+                activeTab === t.id
+                  ? "border-emerald-400 text-emerald-400"
+                  : "border-transparent text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              {t.label}
             </button>
           ))}
-          {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
         </div>
-      )}
-    </div>
-        {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
+      </header>
 
-      {embed && (
-        <div className="aspect-video w-full overflow-hidden rounded-2xl border border-slate-800 bg-black">
-          <iframe
-            src={embed}
-            className="h-full w-full"
-            allow="autoplay; encrypted-media"
-            allowFullScreen
-          />
-          {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
+      {toast && (
+        <div className="fixed bottom-6 right-6 z-50 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950">
+          {toast}
         </div>
-      )}
-    </div>
       )}
 
-      {/* Scoreboard */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <div>
-            <div className="text-xs uppercase tracking-wider text-emerald-400">
-              Innings {inn.inningsNumber} • {state.status.replace("_", " ")}
-              {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-            <div className="mt-1 font-mono text-4xl font-bold">
-              {inn.runs}/{inn.wickets}{" "}
-              <span className="text-lg font-normal text-slate-400">
-                ({formatOvers(inn.legalBalls, state.rules.ballsPerOver)} ov)
-              </span>
-              {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-            {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-          <div className="text-right font-mono text-sm text-slate-300">
-            <div>CRR: {calcRunRate(inn.runs, inn.legalBalls, state.rules.ballsPerOver)}</div>
-            {inn.target && (
-              <div>
-                RRR:{" "}
-                {calcRequiredRunRate(
-                  inn.target,
-                  inn.runs,
-                  inn.legalBalls,
-                  state.rules.overs,
-                  state.rules.ballsPerOver
-                )}
-                {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-            )}
-            <div className="text-xs text-slate-400">
-              Partnership: {partnershipRuns} ({partnershipBalls})
-              {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-            {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-          {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
+      <main className="mx-auto max-w-4xl space-y-5 px-4 py-5">
+        {activeTab === "live" && (
+          <>
+            {/* Sticky Score Tracker OR Animation View */}
+            <div className="sticky top-[104px] z-20">
+              {animationView ? (
+                <AnimatedGround
+                  eventType={state.lastEvent?.type}
+                  label={state.lastEvent?.label}
+                  runs={inn.runs}
+                  wickets={inn.wickets}
+                  overs={oversStr}
+                />
+              ) : (
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/95 p-4 shadow-xl backdrop-blur">
+                  <div className="flex items-baseline justify-between">
+                    <div>
+                      <div className="text-[11px] uppercase tracking-wider text-emerald-400">
+                        Inn {inn.inningsNumber} • {state.status.replace("_", " ")}
+                      </div>
+                      <div className="font-mono text-3xl font-black">
+                        {inn.runs}/{inn.wickets}{" "}
+                        <span className="text-sm font-normal text-slate-400">
+                          ({oversStr} ov)
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-right font-mono text-xs text-slate-300">
+                      <div>
+                        CRR:{" "}
+                        {calcRunRate(inn.runs, inn.legalBalls, state.rules.ballsPerOver)}
+                      </div>
+                      {inn.target && (
+                        <div>
+                          Target {inn.target} • RRR{" "}
+                          {calcRequiredRunRate(
+                            inn.target,
+                            inn.runs,
+                            inn.legalBalls,
+                            state.rules.overs,
+                            state.rules.ballsPerOver
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
 
-        {/* This Over */}
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs text-slate-400">This over:</span>
-          {inn.currentOverBalls.map((b, i) => (
-            <span
-              key={i}
-              className="rounded-md bg-slate-800 px-2.5 py-1 font-mono text-xs"
-            >
-              {b}
-            </span>
-          ))}
-          {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-        {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                    <div>
+                      <span className="text-emerald-400">*</span> {inn.strikerId}{" "}
+                      <span className="font-mono font-bold">
+                        {striker?.runs ?? 0}({striker?.balls ?? 0})
+                      </span>{" "}
+                      • {inn.nonStrikerId}{" "}
+                      <span className="font-mono">
+                        {nonStriker?.runs ?? 0}({nonStriker?.balls ?? 0})
+                      </span>
+                    </div>
+                    <div>Bowler: {inn.bowlerId}</div>
+                  </div>
 
-      {/* Match Tabs */}
-      <div className="flex gap-4 overflow-x-auto border-b border-slate-800 text-sm">
-        {MATCH_TABS.map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`whitespace-nowrap border-b-2 pb-2.5 font-medium transition ${
-              activeTab === tab
-                ? "border-emerald-400 text-emerald-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {inn.currentOverBalls.map((c, i) => (
+                      <span
+                        key={i}
+                        className="rounded bg-slate-800 px-2 py-0.5 font-mono text-xs"
+                      >
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
-      {/* Full Scorecard */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Batting Scorecard
-          </h3>
-          <div className="space-y-2 text-sm">
-            {Object.values(inn.batters).map((b) => (
-              <div key={b.playerId} className="flex justify-between">
-                <span>
-                  {b.playerId}
-                  {b.playerId === inn.strikerId ? " *" : ""}
-                  {b.dismissalText && (
-                    <span className="ml-2 text-xs text-slate-400">
-                      ({b.dismissalText})
-                    </span>
-                  )}
-                </span>
-                <span className="font-mono">
-                  {b.runs} ({b.balls}) • SR {calcStrikeRate(b.runs, b.balls)}
-                </span>
-                {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-            ))}
-            {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-          {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
+            {/* Commentary Feed */}
+            <section className="space-y-2.5">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Commentary
+              </h2>
+              {ballsFeed.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-800 p-6 text-center text-sm text-slate-400">
+                  Waiting for the first ball...
+                </div>
+              ) : (
+                ballsFeed.map((b, idx) => {
+                  const isWicket = Boolean(b.payload.wicket);
+                  const isSix = b.payload.boundary === 6;
+                  const isFour = b.payload.boundary === 4;
+                  const badge = isWicket
+                    ? { text: "W", cls: "bg-rose-600 text-white" }
+                    : isSix
+                      ? { text: "6", cls: "bg-emerald-500 text-slate-950" }
+                      : isFour
+                        ? { text: "4", cls: "bg-sky-500 text-slate-950" }
+                        : (b.payload.wides ?? 0) > 0
+                          ? { text: "WD", cls: "bg-amber-500 text-slate-950" }
+                          : (b.payload.noBalls ?? 0) > 0
+                            ? { text: "NB", cls: "bg-amber-600 text-white" }
+                            : {
+                                text: String(b.payload.runsBat ?? 0),
+                                cls: "bg-slate-800 text-slate-200",
+                              };
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Bowling Scorecard
-          </h3>
-          <div className="space-y-2 text-sm">
-            {Object.values(inn.bowlers).map((bw) => (
-              <div key={bw.playerId} className="flex justify-between">
-                <span>{bw.playerId}</span>
-                <span className="font-mono">
-                  {formatOvers(bw.legalBalls, state.rules.ballsPerOver)}-
-                  {bw.maidens}-{bw.runsConceded}-{bw.wickets} • Econ{" "}
-                  {calcEconomy(bw.runsConceded, bw.legalBalls, state.rules.ballsPerOver)}
-                </span>
-                {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-            ))}
-            {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-          {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-        {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-
-      {/* Fall of Wickets */}
-      {fowList.length > 0 && (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Fall of Wickets
-          </h3>
-          <div className="flex flex-wrap gap-3 text-xs text-slate-300">
-            {fowList.map((b, idx) => (
-              <span key={b.playerId} className="rounded bg-slate-800 px-2.5 py-1">
-                {idx + 1}. {b.playerId} ({b.runs})
-              </span>
-            ))}
-            {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-          {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-      )}
-
-      {/* Ball-by-Ball Commentary */}
-      <section className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <div className="sr-only" aria-live="polite">
-          {announcement}
-          {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">Ball-by-Ball Commentary</h3>
-          <div className="flex gap-1.5 text-xs">
-            {(["all", "boundaries", "wickets"] as const).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setFilter(tab)}
-                className={`rounded-md px-2.5 py-1 capitalize ${
-                  filter === tab
-                    ? "bg-emerald-500 font-semibold text-slate-950"
-                    : "bg-slate-800 text-slate-300"
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-            {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-          {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-
-        <div className="space-y-2">
-          {ballsFeed
-            .filter((b) => {
-              if (filter === "boundaries") {
-                return b.payload.boundary === 4 || b.payload.boundary === 6;
-              }
-              if (filter === "wickets") {
-                return Boolean(b.payload.wicket);
-              }
-              return true;
-            })
-            .map((b, idx) => {
-              const isWicket = Boolean(b.payload.wicket);
-              const isSix = b.payload.boundary === 6;
-              const isFour = b.payload.boundary === 4;
-              const isWide = (b.payload.wides ?? 0) > 0;
-              const isNb = (b.payload.noBalls ?? 0) > 0;
-
-              const badge = isWicket
-                ? { text: "W", cls: "bg-rose-600 text-white" }
-                : isSix
-                  ? { text: "6", cls: "bg-emerald-500 text-slate-950" }
-                  : isFour
-                    ? { text: "4", cls: "bg-sky-500 text-slate-950" }
-                    : isWide
-                      ? { text: "WD", cls: "bg-amber-500 text-slate-950" }
-                      : isNb
-                        ? { text: "NB", cls: "bg-amber-600 text-white" }
-                        : { text: String(b.payload.runsBat ?? 0), cls: "bg-slate-800 text-slate-200" };
-
-              return (
-                <motion.div
-                  key={b.id}
-                  initial={idx === 0 ? { opacity: 0, y: -8 } : false}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={`flex items-start gap-3 rounded-lg border p-3 text-sm ${
-                    isWicket
-                      ? "border-rose-500/40 bg-rose-500/10"
-                      : isSix || isFour
-                        ? "border-emerald-500/30 bg-emerald-500/5"
-                        : "border-slate-800 bg-slate-950/60"
-                  }`}
-                >
-                  <span className="font-mono text-xs text-slate-400">
-                    {b.payload.overBall ?? `#${b.ball_order}`}
-                  </span>
-                  <span
-                    className={`inline-flex h-6 min-w-7 items-center justify-center rounded px-1.5 font-mono text-xs font-bold ${badge.cls}`}
-                  >
-                    {badge.text}
-                  </span>
-                  <p className="flex-1 whitespace-pre-line text-slate-200">
-                    {b.commentary ?? "Ball bowled."}
-                  </p>
-                </motion.div>
-              );
-            })}
-          {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
-    </div>
-
-        {ballsFeed.length >= limit && (
-          <button
-            onClick={() => setLimit((l) => l + 30)}
-            className="w-full rounded-lg border border-slate-700 py-2 text-xs text-slate-300 hover:bg-slate-800"
-          >
-            Load more
-          </button>
+                  return (
+                    <motion.div
+                      key={b.id}
+                      initial={idx === 0 ? { opacity: 0, y: -6 } : false}
+                      animate={{ opacity: 1, y: 0 }}
+                      className={`flex items-start gap-3 rounded-xl border p-3.5 text-sm ${
+                        isWicket
+                          ? "border-rose-500/40 bg-rose-500/10"
+                          : isSix || isFour
+                            ? "border-emerald-500/30 bg-emerald-500/5"
+                            : "border-slate-800 bg-slate-900/60"
+                      }`}
+                    >
+                      <span className="font-mono text-xs text-slate-400">
+                        {b.payload.overBall ?? `#${b.ball_order}`}
+                      </span>
+                      <span
+                        className={`inline-flex h-6 min-w-7 items-center justify-center rounded px-1.5 font-mono text-xs font-bold ${badge.cls}`}
+                      >
+                        {badge.text}
+                      </span>
+                      <p className="flex-1 whitespace-pre-line text-slate-200">
+                        {b.commentary ?? "Ball bowled."}
+                      </p>
+                    </motion.div>
+                  );
+                })
+              )}
+            </section>
+          </>
         )}
-      </section>
-      {(activeTab === "Analysis" ||
-        activeTab === "Heroes" ||
-        activeTab === "MVP" ||
-        activeTab === "Teams" ||
-        activeTab === "Gallery") && (
-        <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
-          {activeTab} will populate as the match progresses.
-        </div>
-      )}
+
+        {activeTab === "scorecard" && (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Batting
+              </h3>
+              <div className="space-y-2 text-sm">
+                {Object.values(inn.batters).map((b) => (
+                  <div key={b.playerId} className="flex justify-between">
+                    <span>
+                      {b.playerId}
+                      {b.playerId === inn.strikerId ? " *" : ""}
+                    </span>
+                    <span className="font-mono">
+                      {b.runs} ({b.balls}) • 4s:{b.fours} 6s:{b.sixes} • SR{" "}
+                      {calcStrikeRate(b.runs, b.balls)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 border-t border-slate-800 pt-2 text-xs text-slate-400">
+                Extras: Wd {inn.extras.wides}, Nb {inn.extras.noBalls}, B{" "}
+                {inn.extras.byes}, Lb {inn.extras.legByes}, P {inn.extras.penalty} •
+                Total: {inn.runs}/{inn.wickets} ({oversStr})
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Bowling
+              </h3>
+              <div className="space-y-2 text-sm">
+                {Object.values(inn.bowlers).map((bw) => (
+                  <div key={bw.playerId} className="flex justify-between">
+                    <span>{bw.playerId}</span>
+                    <span className="font-mono">
+                      {formatOvers(bw.legalBalls, state.rules.ballsPerOver)}-
+                      {bw.maidens}-{bw.runsConceded}-{bw.wickets} • Econ{" "}
+                      {calcEconomy(
+                        bw.runsConceded,
+                        bw.legalBalls,
+                        state.rules.ballsPerOver
+                      )}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {fowList.length > 0 && (
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Fall of Wickets
+                </h3>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  {fowList.map((b, i) => (
+                    <span key={b.playerId} className="rounded bg-slate-800 px-2.5 py-1">
+                      {i + 1}. {b.playerId} ({b.runs})
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "squad" && (
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+            {squads.length === 0 ? (
+              <p className="text-sm text-slate-400">Playing XIs not announced yet.</p>
+            ) : (
+              <div className="grid gap-2 sm:grid-cols-2">
+                {squads.map((s) => (
+                  <div
+                    key={s.id}
+                    className="flex items-center justify-between rounded-lg bg-slate-950 p-3 text-sm"
+                  >
+                    <span>
+                      {s.player?.name ?? "Player"}
+                      {s.is_captain ? " (C)" : ""}
+                      {s.is_keeper ? " (WK)" : ""}
+                    </span>
+                    <span className="text-xs text-slate-400">
+                      {s.player?.role ?? ""}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "analysis" && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+              <div className="text-xs text-slate-400">Current Partnership</div>
+              <div className="mt-1 font-mono text-2xl font-bold">
+                {partnershipRuns} ({partnershipBalls})
+              </div>
+            </div>
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+              <div className="text-xs text-slate-400">Current Run Rate</div>
+              <div className="mt-1 font-mono text-2xl font-bold">
+                {calcRunRate(inn.runs, inn.legalBalls, state.rules.ballsPerOver)}
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
     </div>
+  );
+}
+
+export default function MatchPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-sm text-slate-400">Loading...</div>}>
+      <MatchContent />
+    </Suspense>
   );
 }
