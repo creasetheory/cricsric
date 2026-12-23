@@ -29,9 +29,15 @@ interface MatchRow {
 
 function MatchesContent() {
   const supabase = createClient();
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const activeTab = (searchParams.get("tab") ?? "live") as "live" | "upcoming" | "recent";
+  const [activeTab, setActiveTab] = useState<"live" | "upcoming" | "recent">(
+    (searchParams.get("tab") as "live" | "upcoming" | "recent") || "live"
+  );
+
+  function switchTab(tab: "live" | "upcoming" | "recent") {
+    setActiveTab(tab);
+    window.history.replaceState(null, "", `/matches?tab=${tab}`);
+  }
 
   const [matches, setMatches] = useState<MatchRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -112,7 +118,7 @@ function MatchesContent() {
         {(["live", "upcoming", "recent"] as const).map((tab) => (
           <button
             key={tab}
-            onClick={() => router.replace(`/matches?tab=${tab}`)}
+            onClick={() => switchTab(tab)}
             className={`rounded-lg px-4 py-1.5 capitalize ${
               activeTab === tab
                 ? "bg-emerald-500 font-semibold text-slate-950"

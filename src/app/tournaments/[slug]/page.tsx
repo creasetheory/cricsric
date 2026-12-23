@@ -75,10 +75,16 @@ async function cropTo4x5(file: File): Promise<File> {
 
 function TournamentContent() {
   const { slug } = useParams<{ slug: string }>();
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const activeTab = (searchParams.get("tab") ?? "info") as TabId;
+  const [activeTab, setActiveTab] = useState<TabId>(
+    (searchParams.get("tab") as TabId) || "info"
+  );
   const supabase = createClient();
+
+  function switchTab(tab: TabId) {
+    setActiveTab(tab);
+    window.history.replaceState(null, "", `/tournaments/${slug}?tab=${tab}`);
+  }
 
   const [tournament, setTournament] = useState<TournamentDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -427,7 +433,7 @@ function TournamentContent() {
           {TABS.map((t) => (
             <button
               key={t.id}
-              onClick={() => router.replace(`/tournaments/${slug}?tab=${t.id}`)}
+              onClick={() => switchTab(t.id)}
               className={`whitespace-nowrap border-b-2 pb-2.5 font-medium transition ${
                 activeTab === t.id
                   ? "border-emerald-400 text-emerald-400"

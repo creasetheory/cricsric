@@ -42,10 +42,16 @@ interface CommentaryRow {
 
 function MatchContent() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const activeTab = (searchParams.get("tab") ?? "live") as TabId;
+  const [activeTab, setActiveTab] = useState<TabId>(
+    (searchParams.get("tab") as TabId) || "live"
+  );
   const supabase = createClient();
+
+  function switchTab(tab: TabId) {
+    setActiveTab(tab);
+    window.history.replaceState(null, "", `/match/${id}?tab=${tab}`);
+  }
 
   const [state, setState] = useState<MatchState | null>(null);
   const [teamA, setTeamA] = useState<{ name: string; short_code: string }>({
@@ -260,7 +266,7 @@ function MatchContent() {
           {TABS.map((t) => (
             <button
               key={t.id}
-              onClick={() => router.replace(`/match/${id}?tab=${t.id}`)}
+              onClick={() => switchTab(t.id)}
               className={`border-b-2 pb-2.5 font-medium transition ${
                 activeTab === t.id
                   ? "border-emerald-400 text-emerald-400"
