@@ -3,13 +3,17 @@
 
 do $$
 declare
-  v_owner_id uuid := '00000000-0000-0000-0000-000000000001';
+  v_owner_id uuid;
   v_tournament_id uuid := gen_random_uuid();
   v_venue_id uuid := gen_random_uuid();
   v_team_a_id uuid := gen_random_uuid();
   v_team_b_id uuid := gen_random_uuid();
   v_match_id uuid := gen_random_uuid();
 begin
+  select id into v_owner_id from auth.users limit 1;
+  if v_owner_id is null then
+    raise exception 'No user found in auth.users. Sign in to the app once first, then re-run seed.sql.';
+  end if;
   insert into public.tournaments (
     id, owner_id, name, short_name, slug, start_date, end_date, city, status, terms_accepted
   ) values (
