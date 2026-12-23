@@ -14,7 +14,10 @@ export default function AdminPage() {
   const [tournaments, setTournaments] = useState<
     Array<{
       id: string;
+      owner_id: string;
       name: string;
+      short_name: string;
+      status: string;
       default_overs?: number;
       balls_per_over?: number;
       players_per_side?: number;
@@ -48,7 +51,7 @@ export default function AdminPage() {
     const [{ data: tData }, { data: mData }] = await Promise.all([
       supabase
         .from("tournaments")
-        .select("id, name, default_overs, balls_per_over, players_per_side")
+        .select("id, owner_id, name, short_name, status, default_overs, balls_per_over, players_per_side")
         .order("created_at", { ascending: false }),
       supabase
         .from("matches")
@@ -107,7 +110,43 @@ export default function AdminPage() {
       {user ? (
         <div className="space-y-6">
           <ProfileStep userId={user.id} email={user.email} onSaved={loadData} />
-          <TournamentWizard userId={user.id} onCreated={loadData} />
+
+          {/* Manager's Tournaments (clickable -> /tournaments/[id]) */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold">
+                Your Tournaments ({tournaments.filter((t) => t.owner_id === user.id).length}/4)
+              </h2>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {tournaments
+                .filter((t) => t.owner_id === user.id)
+                .map((t) => (
+                  <Link
+                    key={t.id}
+                    href={`/tournaments/${t.id}`}
+                    className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-4 transition hover:border-emerald-500/50"
+                  >
+                    <div>
+                      <div className="font-semibold">{t.name}</div>
+                      <div className="text-xs text-slate-400">
+                        {t.short_name} • {t.status}
+                      </div>
+                    </div>
+                    <span className="text-xs text-emerald-400">Open &rarr;</span>
+                  </Link>
+                ))}
+            </div>
+          </section>
+
+          {tournaments.filter((t) => t.owner_id === user.id).length >= 4 ? (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-300">
+              You have reached the maximum of 4 tournaments for now.
+            </div>
+          ) : (
+            <TournamentWizard userId={user.id} onCreated={loadData} />
+          )}
+
           {tournaments.length > 0 && (
             <MatchWizard tournaments={tournaments} onCreated={loadData} />
           )}
