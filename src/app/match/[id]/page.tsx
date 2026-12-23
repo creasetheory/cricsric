@@ -10,6 +10,7 @@ import {
   calcRequiredRunRate,
   calcRunRate,
   calcStrikeRate,
+  createInitialInningsState,
   formatOvers,
   type MatchState,
 } from "@/core";
@@ -65,7 +66,7 @@ export default function MatchPage() {
     const [{ data }, { data: bData }] = await Promise.all([
       supabase
         .from("matches")
-        .select("state, youtube_url, viewer_sync_delay_seconds")
+        .select("id, overs, status, team_a_id, team_b_id, state, youtube_url, viewer_sync_delay_seconds")
         .eq("id", id)
         .single(),
       supabase
@@ -75,7 +76,33 @@ export default function MatchPage() {
         .order("ball_order", { ascending: false })
         .limit(limit),
     ]);
-    if (data?.state) setState(data.state as MatchState);
+    if (data?.state) {
+      setState(data.state as MatchState);
+    } else if (data) {
+      setState({
+        matchId: id,
+        status: (data.status as MatchState["status"]) ?? "scheduled",
+        rules: {
+          overs: data.overs ?? 20,
+          ballsPerOver: 6,
+          playersPerSide: 11,
+          wideRuns: 1,
+          noBallRuns: 1,
+          freeHit: true,
+          lastManStands: false,
+        },
+        currentInnings: 1,
+        innings1: createInitialInningsState(
+          1,
+          data.team_a_id ?? "Team A",
+          data.team_b_id ?? "Team B",
+          "Opener 1",
+          "Opener 2",
+          "Bowler 1"
+        ),
+        innings2: null,
+      });
+    }
     if (data?.youtube_url) setYoutubeUrl(data.youtube_url);
     if (typeof data?.viewer_sync_delay_seconds === "number") {
       setSyncDelaySec(data.viewer_sync_delay_seconds);
