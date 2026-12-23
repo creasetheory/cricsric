@@ -1,0 +1,127 @@
+{
+  "dot": [
+    "No run. {bowler} keeps it tight.",
+    "Dot ball. {batter} finds the fielder.",
+    "Beaten! That one slipped past the bat.",
+    "Solid defence from {batter}.",
+    "Pressure builds with another dot."
+  ],
+  "one": [
+    "Nudged away for a single.",
+    "Quick single, and {batter} rotates the strike.",
+    "Pushed into the gap for one.",
+    "Soft hands, easy run."
+  ],
+  "two": [
+    "Placed well, and they come back for two.",
+    "Good running turns one into two.",
+    "Into the deep, a comfortable couple."
+  ],
+  "three": [
+    "Superb running! Three taken.",
+    "Chased down just inside the rope, three runs."
+  ],
+  "four": [
+    "FOUR! {batter} finds the gap perfectly.",
+    "Cracked away! No stopping that one.",
+    "Beautiful timing, straight to the fence.",
+    "Four more, and {bowler} will want that back.",
+    "Threaded between the fielders for four!"
+  ],
+  "six": [
+    "SIX! That has sailed into the crowd!",
+    "Huge hit from {batter}!",
+    "Clean as a whistle, all the way!",
+    "Up, up and gone! Maximum!",
+    "{batter} sends it into orbit!"
+  ],
+  "wide": [
+    "Wide. {bowler} loses the line.",
+    "Too far from the batter, extra run.",
+    "That is a wide, and a free gift."
+  ],
+  "noBall": [
+    "No ball! {bowler} oversteps the rules.",
+    "No ball, and an extra run for the batting side."
+  ],
+  "freeHit": [
+    "Free hit coming up. Time to swing!",
+    "The bowler's wicket is off the table. Free hit!"
+  ],
+  "bye": [
+    "Byes taken as it gets past everyone.",
+    "The keeper misses it, and they run."
+  ],
+  "legBye": [
+    "Off the pads, leg byes.",
+    "A deflection off the body, and they steal the run."
+  ],
+  "bowled": [
+    "BOWLED! The stumps are shattered!",
+    "Clean bowled! {batter} has to go.",
+    "Through the gate, and the bails are flying!"
+  ],
+  "caught": [
+    "OUT! {fielder} takes it safely.",
+    "In the air, and taken! {batter} departs.",
+    "Straight to {fielder}. Big wicket!"
+  ],
+  "lbw": [
+    "LBW! Trapped right in front.",
+    "Plumb! The umpire's finger goes up."
+  ],
+  "runOut": [
+    "RUN OUT! A costly mix-up.",
+    "Direct pressure in the field, and {batter} is short."
+  ],
+  "stumped": [
+    "STUMPED! Lightning work behind the stumps.",
+    "{batter} steps out and pays the price."
+  ],
+  "hitWicket": [
+    "Hit wicket! An unlucky way to go."
+  ],
+  "otherWicket": [
+    "OUT! {batter} has to walk back."
+  ],
+  "fifty": [
+    "Fifty up for {batter}! A fine knock.",
+    "{batter} raises the bat. Half-century!"
+  ],
+  "hundred": [
+    "CENTURY! Take a bow, {batter}!"
+  ],
+  "threeWickets": [
+    "Three wickets for {bowler}! What a spell."
+  ],
+  "hatTrickBall": [
+    "Two in two. {bowler} is on a hat-trick!"
+  ],
+  "hatTrick": [
+    "HAT-TRICK! {bowler} has done it!"
+  ],
+  "maiden": [
+    "A maiden over from {bowler}. Outstanding control."
+  ],
+  "overEnd": [
+    "End of over {over}: {team} are {score}/{wickets}."
+  ],
+  "newBatter": [
+    "{batter} walks out to the middle.",
+    "New batter in: {batter}."
+  ],
+  "inningsBreak": [
+    "Innings break. {team} need {target} to win."
+  ],
+  "tightChase": [
+    "{runsNeeded} needed off {ballsLeft}. This is going down to the wire!",
+    "Every ball matters now: {runsNeeded} from {ballsLeft}."
+  ],
+  "win": [
+    "It's all over! {team} win by {margin}!",
+    "{team} take the match by {margin}. What a game!"
+  ],
+  "tie": [
+    "Scores level! What a finish!"
+  ]
+}
