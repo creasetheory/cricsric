@@ -79,33 +79,45 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <Link href="/" className="text-xs text-emerald-400 hover:underline">
-            &larr; Back to Home
-          </Link>
-          <h1 className="mt-1 text-2xl font-bold">Manager Console</h1>
-        </div>
-        {user ? (
-          <div className="flex items-center gap-3 text-sm">
-            <span className="text-slate-400">{user.email}</span>
-            <button
-              onClick={signOut}
-              className="rounded-lg border border-slate-700 px-3 py-1.5 hover:bg-slate-800"
-            >
-              Sign out
-            </button>
+    <div className="min-h-screen bg-[#090d16] text-slate-100">
+      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="flex items-center gap-2">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500 font-black text-slate-950">
+                CS
+              </span>
+              <span className="font-bold tracking-tight">CricSric</span>
+            </Link>
+            <span className="rounded-full bg-neutral-900 px-3 py-1 text-xs font-medium text-neutral-300">
+              Manager Console
+            </span>
           </div>
-        ) : (
-          <button
-            onClick={signInWithGoogle}
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
-          >
-            Sign in with Google
-          </button>
-        )}
-      </div>
+
+          {user ? (
+            <div className="flex items-center gap-3 text-sm">
+              <span className="hidden text-xs text-slate-400 sm:inline">
+                {user.email}
+              </span>
+              <button
+                onClick={signOut}
+                className="rounded-full border border-slate-700 px-3.5 py-1.5 text-xs hover:bg-slate-800"
+              >
+                Sign out
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={signInWithGoogle}
+              className="rounded-full bg-[#10f473] px-4 py-2 text-xs font-bold text-neutral-950 transition hover:opacity-90"
+            >
+              Sign in with Google
+            </button>
+          )}
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
 
       {user ? (
         <div className="space-y-6">
@@ -118,24 +130,34 @@ export default function AdminPage() {
                 Your Tournaments ({tournaments.filter((t) => t.owner_id === user.id).length}/4)
               </h2>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               {tournaments
                 .filter((t) => t.owner_id === user.id)
-                .map((t) => (
-                  <Link
-                    key={t.id}
-                    href={`/tournaments/${t.id}`}
-                    className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-4 transition hover:border-emerald-500/50"
-                  >
-                    <div>
-                      <div className="font-semibold">{t.name}</div>
-                      <div className="text-xs text-slate-400">
-                        {t.short_name} • {t.status}
+                .map((t, idx) => {
+                  const cardColors = [
+                    "bg-[#10f473] text-neutral-950",
+                    "bg-[#f6ff47] text-neutral-950",
+                    "bg-[#3898ff] text-neutral-950",
+                  ];
+                  const colorClass = cardColors[idx % cardColors.length];
+                  return (
+                    <Link
+                      key={t.id}
+                      href={`/tournaments/${t.id}`}
+                      className={`flex items-center justify-between rounded-3xl p-5 transition hover:-translate-y-0.5 ${colorClass}`}
+                    >
+                      <div>
+                        <div className="font-extrabold tracking-tight">{t.name}</div>
+                        <div className="mt-0.5 text-xs font-semibold opacity-75">
+                          {t.short_name} • {t.status}
+                        </div>
                       </div>
-                    </div>
-                    <span className="text-xs text-emerald-400">Open &rarr;</span>
-                  </Link>
-                ))}
+                      <span className="rounded-full bg-neutral-950 px-3.5 py-1.5 text-xs font-bold text-white">
+                        Open ↗
+                      </span>
+                    </Link>
+                  );
+                })}
             </div>
           </section>
 
@@ -186,6 +208,7 @@ export default function AdminPage() {
           ))}
         </div>
       </section>
+      </div>
     </div>
   );
 }
