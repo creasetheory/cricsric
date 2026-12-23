@@ -3,8 +3,10 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { MoreVertical } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatOvers } from "@/core";
+import { MobileBottomNav } from "@/components/AppNav";
 
 interface MatchRow {
   id: string;
@@ -34,6 +36,16 @@ function MatchesContent() {
   const [matches, setMatches] = useState<MatchRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [copiedMsg, setCopiedMsg] = useState("");
+
+  function copyShareUrl(path: string) {
+    const url = `${window.location.origin}${path}`;
+    navigator.clipboard?.writeText(url);
+    setCopiedMsg(`Copied ${path}`);
+    setOpenMenuId(null);
+    setTimeout(() => setCopiedMsg(""), 2000);
+  }
 
   useEffect(() => {
     supabase
@@ -145,14 +157,60 @@ function MatchesContent() {
                       key={m.id}
                       className="rounded-xl border border-slate-800 bg-slate-900/70 p-4"
                     >
-                      <div className="flex items-center justify-between text-xs text-slate-400">
+                      <div className="relative flex items-center justify-between text-xs text-slate-400">
                         <span>
                           {m.match_number ? `Match ${m.match_number} • ` : ""}
                           {m.stage.replace("_", " ")} • {m.overs} ov
                         </span>
-                        <span className="uppercase text-emerald-400">
-                          {m.status.replace("_", " ")}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="uppercase text-emerald-400">
+                            {m.status.replace("_", " ")}
+                          </span>
+                          <button
+                            onClick={() =>
+                              setOpenMenuId(openMenuId === m.id ? null : m.id)
+                            }
+                            aria-label="Match actions"
+                            className="rounded-full p-1 hover:bg-slate-800"
+                          >
+                            <MoreVertical className="h-4 w-4 text-slate-300" />
+                          </button>
+                        </div>
+
+                        {openMenuId === m.id && (
+                          <div className="absolute right-0 top-7 z-30 w-48 rounded-xl border border-slate-700 bg-slate-950 p-1.5 text-xs shadow-2xl">
+                            <Link
+                              href={`/score/${m.id}`}
+                              className="block rounded-lg px-3 py-2 font-semibold text-[#10f473] hover:bg-slate-900"
+                            >
+                              Start Scoring
+                            </Link>
+                            <button
+                              onClick={() => copyShareUrl(`/match/${m.id}`)}
+                              className="block w-full rounded-lg px-3 py-2 text-left text-slate-200 hover:bg-slate-900"
+                            >
+                              Copy Match Link
+                            </button>
+                            <button
+                              onClick={() => copyShareUrl(`/commentary/${m.id}`)}
+                              className="block w-full rounded-lg px-3 py-2 text-left text-slate-200 hover:bg-slate-900"
+                            >
+                              Copy Commentary Link
+                            </button>
+                            <button
+                              onClick={() => copyShareUrl(`/overlay/${m.id}`)}
+                              className="block w-full rounded-lg px-3 py-2 text-left text-slate-200 hover:bg-slate-900"
+                            >
+                              Copy OBS Overlay Link
+                            </button>
+                            <button
+                              onClick={() => copyShareUrl(`/stadium/${m.id}`)}
+                              className="block w-full rounded-lg px-3 py-2 text-left text-slate-200 hover:bg-slate-900"
+                            >
+                              Copy Stadium Link
+                            </button>
+                          </div>
+                        )}
                       </div>
 
                       <div className="mt-3 flex items-center justify-between font-semibold">
@@ -202,6 +260,12 @@ function MatchesContent() {
           ))}
         </div>
       )}
+      {copiedMsg && (
+        <div className="fixed bottom-16 right-4 z-50 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950">
+          {copiedMsg}
+        </div>
+      )}
+      <MobileBottomNav />
     </div>
   );
 }
