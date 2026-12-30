@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Radio, Sparkles, Trophy, Users, Smartphone, Volume2, VolumeX } from 'lucide-react';
 import { AdminPanel } from './AdminPanel';
 import { FallbackEntityPage, LiveMatchPage } from './LiveRoutes';
@@ -41,7 +41,26 @@ const SECTIONS = [
 export default function App() {
   const [showAdmin, setShowAdmin] = useState(false);
   const [muted, setMuted] = useState(true);
+  const [dbMatches, setDbMatches] = useState<any[]>([]);
+  const [dbTournaments, setDbTournaments] = useState<any[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const url = (import.meta as any).env?.VITE_SUPABASE_URL || 'https://xcyfhwbiddmdvtforxqr.supabase.co';
+    const key = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || 'sb_publishable_Np_QUou5I7avDwliD-6VaA_PTlNdcXm';
+    const headers: Record<string, string> = { apikey: key };
+    if (!key.startsWith('sb_publishable_')) headers.Authorization = `Bearer ${key}`;
+
+    fetch(`${url}/rest/v1/matches?select=*&order=created_at.desc&limit=6`, { headers })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => Array.isArray(d) && setDbMatches(d))
+      .catch(() => {});
+
+    fetch(`${url}/rest/v1/tournaments?select=*&order=created_at.desc&limit=6`, { headers })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => Array.isArray(d) && setDbTournaments(d))
+      .catch(() => {});
+  }, []);
 
   const path = typeof window !== 'undefined' ? window.location.pathname : '/';
   if (path.startsWith('/m/')) return <LiveMatchPage matchId={path.slice(3)} mode="viewer" />;
@@ -282,94 +301,98 @@ export default function App() {
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18, marginBottom: 40 }}>
-          {[
-            { title: 'PREMIER BOX LEAGUE', meta: '16 Teams • ₹1.5L Prize', bg: 'linear-gradient(135deg, #1E3A8A, #2563EB, #0284C7)' },
-            { title: 'MUMBAI MONSOON CUP', meta: '24 Teams • ₹2.0L Prize', bg: 'linear-gradient(135deg, #9A3412, #E03B32, #F97316)' },
-          ].map((t) => (
-            <div
-              key={t.title}
-              style={{
-                position: 'relative',
-                height: 112,
-                borderRadius: 20,
-                background: t.bg,
-                padding: '20px 110px 20px 22px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                gap: 8,
-                overflow: 'visible',
-              }}
-            >
-              <div style={{ fontSize: 19, fontWeight: 900, letterSpacing: -0.3 }}>{t.title}</div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.9)' }}>{t.meta}</div>
-              <img
-                src="/cricket-trophy.png"
-                alt="Trophy"
-                style={{
-                  position: 'absolute',
-                  right: 4,
-                  top: -24,
-                  width: 118,
-                  height: 128,
-                  objectFit: 'contain',
-                  transform: 'rotate(-6deg)',
-                  pointerEvents: 'none',
-                }}
-              />
+          {dbTournaments.length === 0 ? (
+            <div style={{ background: '#121215', border: '1px solid #27272A', borderRadius: 18, padding: 24, color: '#A1A1AA', fontSize: 14 }}>
+              No tournaments in database yet.
             </div>
-          ))}
+          ) : (
+            dbTournaments.map((t, idx) => (
+              <a
+                key={t.id}
+                href={`/t/${t.id}`}
+                style={{
+                  position: 'relative',
+                  height: 112,
+                  borderRadius: 20,
+                  background: idx % 2 === 0
+                    ? 'linear-gradient(135deg, #1E3A8A, #2563EB, #0284C7)'
+                    : 'linear-gradient(135deg, #9A3412, #E03B32, #F97316)',
+                  padding: '20px 110px 20px 22px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  gap: 8,
+                  overflow: 'visible',
+                }}
+              >
+                <div style={{ fontSize: 19, fontWeight: 900, letterSpacing: -0.3 }}>{t.title}</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.9)' }}>
+                  {t.teams_count || 16} Teams • {t.city || 'Mumbai'}
+                </div>
+                <img
+                  src="/cricket-trophy.png"
+                  alt="Trophy"
+                  style={{
+                    position: 'absolute',
+                    right: 4,
+                    top: -24,
+                    width: 118,
+                    height: 128,
+                    objectFit: 'contain',
+                    transform: 'rotate(-6deg)',
+                    pointerEvents: 'none',
+                  }}
+                />
+              </a>
+            ))
+          )}
         </div>
 
         <h2 style={{ fontSize: 24, fontWeight: 900, letterSpacing: -0.5, marginBottom: 18 }}>LIVE NEAR YOU</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
-          {[
-            {
-              league: 'Andheri Turf • T10',
-              t1: 'MUM',
-              t1Score: '86/2 (8.3)',
-              t2: 'PUN',
-              t2Score: 'Yet to bat',
-              toss: 'Mumbai Strikers won the toss & elected to bat first.',
-            },
-            {
-              league: 'Bandra Box Cup • T8',
-              t1: 'BND',
-              t1Score: '64/4 (6.0)',
-              t2: 'WRL',
-              t2Score: '41/1 (3.4)',
-              toss: 'Worli Royals need 24 runs in 14 balls.',
-            },
-          ].map((m) => (
-            <div
-              key={m.league}
-              style={{
-                background: '#121215',
-                border: '1px solid #27272A',
-                borderRadius: 20,
-                padding: 20,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 12,
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#A1A1AA' }}>{m.league}</span>
-                <span style={{ fontSize: 11, fontWeight: 900, color: '#E03B32', background: 'rgba(224, 59, 50, 0.14)', padding: '3px 10px', borderRadius: 999 }}>
-                  ● LIVE
-                </span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 16, fontWeight: 900 }}>{m.t1}</span>
-                <span style={{ fontSize: 16, fontWeight: 900, color: '#FAFAFA' }}>{m.t1Score}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 16, fontWeight: 900, color: '#A1A1AA' }}>{m.t2}</span>
-                <span style={{ fontSize: 14, fontWeight: 700, color: '#A1A1AA' }}>{m.t2Score}</span>
-              </div>
-              <div style={{ fontSize: 12, color: '#71717A', borderTop: '1px solid #1F1F23', paddingTop: 10 }}>{m.toss}</div>
+          {dbMatches.length === 0 ? (
+            <div style={{ background: '#121215', border: '1px solid #27272A', borderRadius: 18, padding: 24, color: '#A1A1AA', fontSize: 14 }}>
+              No matches in database yet.
             </div>
-          ))}
+          ) : (
+            dbMatches.map((m) => {
+              const parts = (m.title || 'Team A vs Team B').split(' vs ');
+              const t1 = (parts[0] || 'TMA').slice(0, 3).toUpperCase();
+              const t2 = (parts[1] || 'TMB').slice(0, 3).toUpperCase();
+              const s = m.score_state || {};
+              const overs = `${Math.floor((s.balls ?? 0) / 6)}.${(s.balls ?? 0) % 6}`;
+              return (
+                <a
+                  key={m.id}
+                  href={`/m/${m.id}`}
+                  style={{
+                    background: '#121215',
+                    border: '1px solid #27272A',
+                    borderRadius: 20,
+                    padding: 20,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 12,
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#A1A1AA' }}>{m.venue || 'Local Ground'} • {m.format || 'T20'}</span>
+                    <span style={{ fontSize: 11, fontWeight: 900, color: '#E03B32', background: 'rgba(224, 59, 50, 0.14)', padding: '3px 10px', borderRadius: 999 }}>
+                      ● {(m.status || 'upcoming').toUpperCase()}
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: 16, fontWeight: 900 }}>{t1}</span>
+                    <span style={{ fontSize: 16, fontWeight: 900, color: '#FAFAFA' }}>{s.runs ?? 0}/{s.wickets ?? 0} ({overs})</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: 16, fontWeight: 900, color: '#A1A1AA' }}>{t2}</span>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: '#A1A1AA' }}>Yet to bat</span>
+                  </div>
+                </a>
+              );
+            })
+          )}
         </div>
       </section>
 
