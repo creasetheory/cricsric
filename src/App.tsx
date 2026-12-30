@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Radio, Sparkles, Trophy, Users, Smartphone, Volume2, VolumeX } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Menu, Radio, Sparkles, Trophy, Users, Smartphone, Volume2, VolumeX, X } from 'lucide-react';
 import { AdminPanel } from './AdminPanel';
 import { FallbackEntityPage, LiveMatchPage } from './LiveRoutes';
 
@@ -40,6 +40,7 @@ const SECTIONS = [
 
 export default function App() {
   const [showAdmin, setShowAdmin] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [muted, setMuted] = useState(true);
   const [dbMatches, setDbMatches] = useState<any[]>([]);
   const [dbTournaments, setDbTournaments] = useState<any[]>([]);
@@ -69,6 +70,61 @@ export default function App() {
   if (path.startsWith('/t/')) return <FallbackEntityPage kind="tournament" id={path.slice(3)} />;
   if (path.startsWith('/team/')) return <FallbackEntityPage kind="team" id={path.slice(6)} />;
   if (path.startsWith('/p/')) return <FallbackEntityPage kind="player" id={path.slice(3)} />;
+
+  if (path === '/matches') {
+    return (
+      <div style={{ minHeight: '100vh', background: '#09090B', color: '#FAFAFA', padding: '32px 24px' }}>
+        <div style={{ maxWidth: 1040, margin: '0 auto' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
+            <a href="/" style={{ fontSize: 14, fontWeight: 800, color: '#E03B32' }}>← Back to Home</a>
+            <h1 style={{ fontSize: 24, fontWeight: 900 }}>All Matches</h1>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
+            {dbMatches.length === 0 ? (
+              <div style={{ background: '#121215', border: '1px solid #27272A', borderRadius: 18, padding: 24, color: '#A1A1AA' }}>
+                No matches in database yet.
+              </div>
+            ) : (
+              dbMatches.map((m) => (
+                <a key={m.id} href={`/m/${m.id}`} style={{ background: '#121215', border: '1px solid #27272A', borderRadius: 18, padding: 20, display: 'block' }}>
+                  <div style={{ fontSize: 12, color: '#E03B32', fontWeight: 800, marginBottom: 6 }}>{(m.status || 'upcoming').toUpperCase()}</div>
+                  <div style={{ fontSize: 17, fontWeight: 900 }}>{m.title}</div>
+                  <div style={{ fontSize: 13, color: '#A1A1AA', marginTop: 4 }}>{m.venue || 'Local Ground'} • {m.format || 'T20'}</div>
+                </a>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (path === '/tournaments') {
+    return (
+      <div style={{ minHeight: '100vh', background: '#09090B', color: '#FAFAFA', padding: '32px 24px' }}>
+        <div style={{ maxWidth: 1040, margin: '0 auto' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
+            <a href="/" style={{ fontSize: 14, fontWeight: 800, color: '#E03B32' }}>← Back to Home</a>
+            <h1 style={{ fontSize: 24, fontWeight: 900 }}>All Tournaments</h1>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
+            {dbTournaments.length === 0 ? (
+              <div style={{ background: '#121215', border: '1px solid #27272A', borderRadius: 18, padding: 24, color: '#A1A1AA' }}>
+                No tournaments in database yet.
+              </div>
+            ) : (
+              dbTournaments.map((t) => (
+                <a key={t.id} href={`/t/${t.id}`} style={{ background: '#121215', border: '1px solid #27272A', borderRadius: 18, padding: 20, display: 'block' }}>
+                  <div style={{ fontSize: 17, fontWeight: 900 }}>{t.title}</div>
+                  <div style={{ fontSize: 13, color: '#A1A1AA', marginTop: 4 }}>{t.teams_count || 16} Teams • {t.city || 'Mumbai'}</div>
+                </a>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (showAdmin) {
     return <AdminPanel onBack={() => setShowAdmin(false)} />;
@@ -109,18 +165,17 @@ export default function App() {
           zIndex: 1,
         }}
       >
-        <a href="#" style={{ display: 'flex', alignItems: 'center' }}>
+        <a href="/" style={{ display: 'flex', alignItems: 'center' }}>
           <img
             src="/header-logo.png"
             alt="cricsric"
-            style={{ height: 34, width: 'auto', objectFit: 'contain' }}
+            style={{ height: 26, width: 'auto', objectFit: 'contain' }}
           />
         </a>
 
-        <nav style={{ display: 'flex', alignItems: 'center', gap: 24, fontSize: 14, fontWeight: 700, color: '#A1A1AA' }}>
-          <a href="#scoring">Scoring</a>
-          <a href="#profiles">Profiles</a>
-          <a href="#tournaments">Tournaments</a>
+        <nav className="desktop-nav" style={{ fontSize: 14, fontWeight: 700, color: '#A1A1AA' }}>
+          <a href="/matches">Matches</a>
+          <a href="/tournaments">Tournaments</a>
           <button
             onClick={() => setShowAdmin(true)}
             style={{
@@ -150,7 +205,44 @@ export default function App() {
             Get App
           </a>
         </nav>
+
+        <button
+          className="mobile-menu-btn"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-label="Toggle menu"
+        >
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </header>
+
+      {menuOpen && (
+        <div
+          style={{
+            maxWidth: 1080,
+            margin: '0 auto',
+            padding: '0 24px 16px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 12,
+            fontSize: 15,
+            fontWeight: 700,
+            color: '#FAFAFA',
+          }}
+        >
+          <a href="/matches" onClick={() => setMenuOpen(false)}>Matches</a>
+          <a href="/tournaments" onClick={() => setMenuOpen(false)}>Tournaments</a>
+          <button
+            onClick={() => {
+              setMenuOpen(false);
+              setShowAdmin(true);
+            }}
+            style={{ textAlign: 'left', background: 'transparent', border: 'none', color: '#FAFAFA', fontSize: 15, fontWeight: 700, cursor: 'pointer', padding: 0 }}
+          >
+            Admin
+          </button>
+          <a href="#download" onClick={() => setMenuOpen(false)} style={{ color: '#E03B32' }}>Get App</a>
+        </div>
+      )}
 
       {/* Hero with Phone Mockup */}
       <main
