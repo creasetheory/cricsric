@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Menu, Radio, Sparkles, Trophy, Users, Smartphone, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CheckCircle2, Menu, Radio, Sparkles, Trophy, Users, Smartphone, Volume2, VolumeX, X } from 'lucide-react';
 import { AdminPanel } from './AdminPanel';
 import { FallbackEntityPage, LiveMatchPage } from './LiveRoutes';
 
@@ -73,11 +73,40 @@ export default function App() {
 
   if (path === '/matches') {
     return (
-      <div style={{ minHeight: '100vh', background: '#09090B', color: '#FAFAFA', padding: '32px 24px' }}>
+      <div style={{ minHeight: '100vh', background: '#09090B', color: '#FAFAFA', padding: '24px' }}>
         <div style={{ maxWidth: 1040, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
-            <a href="/" style={{ fontSize: 14, fontWeight: 800, color: '#E03B32' }}>← Back to Home</a>
-            <h1 style={{ fontSize: 24, fontWeight: 900 }}>All Matches</h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <a
+                href="/"
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 19,
+                  background: '#121215',
+                  border: '1px solid #27272A',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <ArrowLeft size={18} />
+              </a>
+              <h1 style={{ fontSize: 22, fontWeight: 900 }}>Matches</h1>
+            </div>
+            <a
+              href="/#download"
+              style={{
+                background: '#FAFAFA',
+                color: '#09090B',
+                padding: '8px 16px',
+                borderRadius: 999,
+                fontWeight: 800,
+                fontSize: 13,
+              }}
+            >
+              Get App
+            </a>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
             {dbMatches.length === 0 ? (
@@ -101,11 +130,40 @@ export default function App() {
 
   if (path === '/tournaments') {
     return (
-      <div style={{ minHeight: '100vh', background: '#09090B', color: '#FAFAFA', padding: '32px 24px' }}>
+      <div style={{ minHeight: '100vh', background: '#09090B', color: '#FAFAFA', padding: '24px' }}>
         <div style={{ maxWidth: 1040, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
-            <a href="/" style={{ fontSize: 14, fontWeight: 800, color: '#E03B32' }}>← Back to Home</a>
-            <h1 style={{ fontSize: 24, fontWeight: 900 }}>All Tournaments</h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <a
+                href="/"
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 19,
+                  background: '#121215',
+                  border: '1px solid #27272A',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <ArrowLeft size={18} />
+              </a>
+              <h1 style={{ fontSize: 22, fontWeight: 900 }}>Tournaments</h1>
+            </div>
+            <a
+              href="/#download"
+              style={{
+                background: '#FAFAFA',
+                color: '#09090B',
+                padding: '8px 16px',
+                borderRadius: 999,
+                fontWeight: 800,
+                fontSize: 13,
+              }}
+            >
+              Get App
+            </a>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
             {dbTournaments.length === 0 ? (

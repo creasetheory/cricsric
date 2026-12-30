@@ -62,28 +62,26 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
       <div style={{ maxWidth: 1160, margin: '0 auto' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <button
               onClick={onBack}
+              aria-label="Back"
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
+                width: 38,
+                height: 38,
+                borderRadius: 19,
                 background: '#121215',
                 color: '#FAFAFA',
                 border: '1px solid #27272A',
-                padding: '8px 14px',
-                borderRadius: 10,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
                 cursor: 'pointer',
-                fontWeight: 700,
               }}
             >
-              <ArrowLeft size={16} /> Back
+              <ArrowLeft size={18} />
             </button>
-            <div>
-              <h1 style={{ fontSize: 22, fontWeight: 900 }}>CricSric Admin Panel</h1>
-              <p style={{ fontSize: 13, color: '#A1A1AA' }}>Live Supabase Dashboard & User Tables</p>
-            </div>
+            <h1 style={{ fontSize: 22, fontWeight: 900 }}>Admin Panel</h1>
           </div>
 
           <button
