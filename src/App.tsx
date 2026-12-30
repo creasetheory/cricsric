@@ -126,8 +126,8 @@ export default function App() {
     );
   }
 
-  if (showAdmin) {
-    return <AdminPanel onBack={() => setShowAdmin(false)} />;
+  if (path === '/admin' || showAdmin) {
+    return <AdminPanel onBack={() => { setShowAdmin(false); if (path === '/admin') window.location.href = '/'; }} />;
   }
 
   const toggleMute = () => {
@@ -176,21 +176,6 @@ export default function App() {
         <nav className="desktop-nav" style={{ fontSize: 14, fontWeight: 700, color: '#A1A1AA' }}>
           <a href="/matches">Matches</a>
           <a href="/tournaments">Tournaments</a>
-          <button
-            onClick={() => setShowAdmin(true)}
-            style={{
-              background: 'transparent',
-              border: '1px solid #27272A',
-              color: '#FAFAFA',
-              padding: '7px 14px',
-              borderRadius: 999,
-              fontWeight: 700,
-              fontSize: 13,
-              cursor: 'pointer',
-            }}
-          >
-            Admin
-          </button>
           <a
             href="#download"
             style={{
@@ -213,36 +198,34 @@ export default function App() {
         >
           {menuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
-      </header>
 
-      {menuOpen && (
-        <div
-          style={{
-            maxWidth: 1080,
-            margin: '0 auto',
-            padding: '0 24px 16px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 12,
-            fontSize: 15,
-            fontWeight: 700,
-            color: '#FAFAFA',
-          }}
-        >
-          <a href="/matches" onClick={() => setMenuOpen(false)}>Matches</a>
-          <a href="/tournaments" onClick={() => setMenuOpen(false)}>Tournaments</a>
-          <button
-            onClick={() => {
-              setMenuOpen(false);
-              setShowAdmin(true);
+        {menuOpen && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 68,
+              right: 24,
+              width: 210,
+              background: '#121215',
+              border: '1px solid #27272A',
+              borderRadius: 16,
+              padding: 14,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 12,
+              fontSize: 14,
+              fontWeight: 700,
+              color: '#FAFAFA',
+              boxShadow: '0 20px 50px rgba(0,0,0,0.75)',
+              zIndex: 50,
             }}
-            style={{ textAlign: 'left', background: 'transparent', border: 'none', color: '#FAFAFA', fontSize: 15, fontWeight: 700, cursor: 'pointer', padding: 0 }}
           >
-            Admin
-          </button>
-          <a href="#download" onClick={() => setMenuOpen(false)} style={{ color: '#E03B32' }}>Get App</a>
-        </div>
-      )}
+            <a href="/matches" onClick={() => setMenuOpen(false)}>Matches</a>
+            <a href="/tournaments" onClick={() => setMenuOpen(false)}>Tournaments</a>
+            <a href="#download" onClick={() => setMenuOpen(false)} style={{ color: '#E03B32' }}>Get App</a>
+          </div>
+        )}
+      </header>
 
       {/* Hero with Phone Mockup */}
       <main
