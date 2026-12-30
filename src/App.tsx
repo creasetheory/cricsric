@@ -126,8 +126,8 @@ export default function App() {
     );
   }
 
-  if (path === '/admin' || showAdmin) {
-    return <AdminPanel onBack={() => { setShowAdmin(false); if (path === '/admin') window.location.href = '/'; }} />;
+  if (path === '/ashwin/admin' || showAdmin) {
+    return <AdminPanel onBack={() => { setShowAdmin(false); if (path === '/ashwin/admin') window.location.href = '/'; }} />;
   }
 
   const toggleMute = () => {
