@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Radio, Sparkles, Trophy, Users, Smartphone, Volume2, VolumeX } from 'lucide-react';
 import { AdminPanel } from './AdminPanel';
+import { FallbackEntityPage, LiveMatchPage } from './LiveRoutes';
 
 const SECTIONS = [
   {
@@ -41,6 +42,14 @@ export default function App() {
   const [showAdmin, setShowAdmin] = useState(false);
   const [muted, setMuted] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  const path = typeof window !== 'undefined' ? window.location.pathname : '/';
+  if (path.startsWith('/m/')) return <LiveMatchPage matchId={path.slice(3)} mode="viewer" />;
+  if (path.startsWith('/overlay/')) return <LiveMatchPage matchId={path.slice(9)} mode="overlay" />;
+  if (path.startsWith('/stadium/')) return <LiveMatchPage matchId={path.slice(9)} mode="stadium" />;
+  if (path.startsWith('/t/')) return <FallbackEntityPage kind="tournament" id={path.slice(3)} />;
+  if (path.startsWith('/team/')) return <FallbackEntityPage kind="team" id={path.slice(6)} />;
+  if (path.startsWith('/p/')) return <FallbackEntityPage kind="player" id={path.slice(3)} />;
 
   if (showAdmin) {
     return <AdminPanel onBack={() => setShowAdmin(false)} />;

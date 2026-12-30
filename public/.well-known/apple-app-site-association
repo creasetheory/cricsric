@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["TEAM_ID.com.auraplusstudio.cricsric"],
+        "components": [
+          { "/": "/m/*" },
+          { "/": "/t/*" },
+          { "/": "/team/*" },
+          { "/": "/p/*" }
+        ]
+      }
+    ]
+  }
+}
