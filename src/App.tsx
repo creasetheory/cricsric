@@ -220,7 +220,7 @@ export default function App() {
           alignItems: 'center',
           justifyContent: 'space-between',
           position: 'relative',
-          zIndex: 1,
+          zIndex: 100,
         }}
       >
         <a href="/" style={{ display: 'flex', alignItems: 'center' }}>
@@ -398,6 +398,7 @@ export default function App() {
               loop
               muted={muted}
               playsInline
+              preload="metadata"
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
             <button
