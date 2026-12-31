@@ -71,6 +71,50 @@ export default function App() {
   if (path.startsWith('/team/')) return <FallbackEntityPage kind="team" id={path.slice(6)} />;
   if (path.startsWith('/p/')) return <FallbackEntityPage kind="player" id={path.slice(3)} />;
 
+  if (path === '/privacy' || path === '/terms') {
+    const isPrivacy = path === '/privacy';
+    return (
+      <div style={{ minHeight: '100vh', background: '#F8FAFC', color: '#09090B', padding: '24px' }}>
+        <div style={{ maxWidth: 760, margin: '0 auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
+            <a
+              href="/"
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 19,
+                background: '#FFFFFF',
+                border: '1px solid #E4E4E7',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <ArrowLeft size={18} />
+            </a>
+            <h1 style={{ fontSize: 24, fontWeight: 900 }}>{isPrivacy ? 'Privacy Policy' : 'Terms of Use'}</h1>
+          </div>
+          <div style={{ background: '#FFFFFF', border: '1px solid #E4E4E7', borderRadius: 20, padding: 28, lineHeight: 1.75, color: '#52525B' }}>
+            <div style={{ fontSize: 12, fontWeight: 800, color: '#E03B32', marginBottom: 12 }}>Last updated: December 2026</div>
+            {isPrivacy ? (
+              <>
+                <p style={{ marginBottom: 14 }}>CricSric collects only the information needed to run your cricket profile, live match scoring, and team management—including your name, email address, phone number, and match statistics.</p>
+                <p style={{ marginBottom: 14 }}>Your phone number and email are never shown publicly to other players when they view your shared profile. All data is stored securely via Supabase with row-level security.</p>
+                <p>You can request deletion of your account and match data at any time from Settings.</p>
+              </>
+            ) : (
+              <>
+                <p style={{ marginBottom: 14 }}>By using CricSric, you agree to score matches accurately and respectfully within your local leagues and tournaments.</p>
+                <p style={{ marginBottom: 14 }}>Career statistics are computed automatically from scored matches. Attempting to manipulate match records or impersonate other players may result in account suspension.</p>
+                <p>CricSric is provided as-is for community cricket scoring and tournament organization.</p>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (path === '/matches') {
     return (
       <div style={{ minHeight: '100vh', background: '#F8FAFC', color: '#09090B', padding: '24px' }}>
@@ -610,8 +654,8 @@ export default function App() {
       >
         <span>© {new Date().getFullYear()} cricsric</span>
         <div style={{ display: 'flex', gap: 20 }}>
-          <a href="#scoring">Privacy</a>
-          <a href="#scoring">Terms</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
         </div>
       </footer>
     </div>
