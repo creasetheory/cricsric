@@ -73,7 +73,7 @@ export default function App() {
 
   if (path === '/matches') {
     return (
-      <div style={{ minHeight: '100vh', background: '#09090B', color: '#FAFAFA', padding: '24px' }}>
+      <div style={{ minHeight: '100vh', background: '#F8FAFC', color: '#09090B', padding: '24px' }}>
         <div style={{ maxWidth: 1040, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -83,8 +83,8 @@ export default function App() {
                   width: 38,
                   height: 38,
                   borderRadius: 19,
-                  background: '#121215',
-                  border: '1px solid #27272A',
+                  background: '#FFFFFF',
+                  border: '1px solid #E4E4E7',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -97,8 +97,8 @@ export default function App() {
             <a
               href="/#download"
               style={{
-                background: '#FAFAFA',
-                color: '#09090B',
+                background: '#09090B',
+                color: '#F8FAFC',
                 padding: '8px 16px',
                 borderRadius: 999,
                 fontWeight: 800,
@@ -110,15 +110,15 @@ export default function App() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
             {dbMatches.length === 0 ? (
-              <div style={{ background: '#121215', border: '1px solid #27272A', borderRadius: 18, padding: 24, color: '#A1A1AA' }}>
+              <div style={{ background: '#FFFFFF', border: '1px solid #E4E4E7', borderRadius: 18, padding: 24, color: '#52525B' }}>
                 No matches in database yet.
               </div>
             ) : (
               dbMatches.map((m) => (
-                <a key={m.id} href={`/m/${m.id}`} style={{ background: '#121215', border: '1px solid #27272A', borderRadius: 18, padding: 20, display: 'block' }}>
+                <a key={m.id} href={`/m/${m.id}`} style={{ background: '#FFFFFF', border: '1px solid #E4E4E7', borderRadius: 18, padding: 20, display: 'block' }}>
                   <div style={{ fontSize: 12, color: '#E03B32', fontWeight: 800, marginBottom: 6 }}>{(m.status || 'upcoming').toUpperCase()}</div>
                   <div style={{ fontSize: 17, fontWeight: 900 }}>{m.title}</div>
-                  <div style={{ fontSize: 13, color: '#A1A1AA', marginTop: 4 }}>{m.venue || 'Local Ground'} • {m.format || 'T20'}</div>
+                  <div style={{ fontSize: 13, color: '#52525B', marginTop: 4 }}>{m.venue || 'Local Ground'} • {m.format || 'T20'}</div>
                 </a>
               ))
             )}
@@ -130,7 +130,7 @@ export default function App() {
 
   if (path === '/tournaments') {
     return (
-      <div style={{ minHeight: '100vh', background: '#09090B', color: '#FAFAFA', padding: '24px' }}>
+      <div style={{ minHeight: '100vh', background: '#F8FAFC', color: '#09090B', padding: '24px' }}>
         <div style={{ maxWidth: 1040, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -140,8 +140,8 @@ export default function App() {
                   width: 38,
                   height: 38,
                   borderRadius: 19,
-                  background: '#121215',
-                  border: '1px solid #27272A',
+                  background: '#FFFFFF',
+                  border: '1px solid #E4E4E7',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -154,8 +154,8 @@ export default function App() {
             <a
               href="/#download"
               style={{
-                background: '#FAFAFA',
-                color: '#09090B',
+                background: '#09090B',
+                color: '#F8FAFC',
                 padding: '8px 16px',
                 borderRadius: 999,
                 fontWeight: 800,
@@ -167,14 +167,14 @@ export default function App() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
             {dbTournaments.length === 0 ? (
-              <div style={{ background: '#121215', border: '1px solid #27272A', borderRadius: 18, padding: 24, color: '#A1A1AA' }}>
+              <div style={{ background: '#FFFFFF', border: '1px solid #E4E4E7', borderRadius: 18, padding: 24, color: '#52525B' }}>
                 No tournaments in database yet.
               </div>
             ) : (
               dbTournaments.map((t) => (
-                <a key={t.id} href={`/t/${t.id}`} style={{ background: '#121215', border: '1px solid #27272A', borderRadius: 18, padding: 20, display: 'block' }}>
+                <a key={t.id} href={`/t/${t.id}`} style={{ background: '#FFFFFF', border: '1px solid #E4E4E7', borderRadius: 18, padding: 20, display: 'block' }}>
                   <div style={{ fontSize: 17, fontWeight: 900 }}>{t.title}</div>
-                  <div style={{ fontSize: 13, color: '#A1A1AA', marginTop: 4 }}>{t.teams_count || 16} Teams • {t.city || 'Mumbai'}</div>
+                  <div style={{ fontSize: 13, color: '#52525B', marginTop: 4 }}>{t.teams_count || 16} Teams • {t.city || 'Mumbai'}</div>
                 </a>
               ))
             )}
@@ -195,7 +195,7 @@ export default function App() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#09090B', color: '#FAFAFA', position: 'relative', overflowX: 'hidden' }}>
+    <div style={{ minHeight: '100vh', background: '#F8FAFC', color: '#09090B', position: 'relative', overflowX: 'hidden' }}>
       {/* Ambient Glow */}
       <div
         style={{
@@ -231,14 +231,14 @@ export default function App() {
           />
         </a>
 
-        <nav className="desktop-nav" style={{ fontSize: 14, fontWeight: 700, color: '#A1A1AA' }}>
+        <nav className="desktop-nav" style={{ fontSize: 14, fontWeight: 700, color: '#52525B' }}>
           <a href="/matches">Matches</a>
           <a href="/tournaments">Tournaments</a>
           <a
             href="#download"
             style={{
-              background: '#FAFAFA',
-              color: '#09090B',
+              background: '#09090B',
+              color: '#F8FAFC',
               padding: '8px 16px',
               borderRadius: 999,
               fontWeight: 800,
@@ -264,8 +264,8 @@ export default function App() {
               top: 68,
               right: 24,
               width: 210,
-              background: '#121215',
-              border: '1px solid #27272A',
+              background: '#FFFFFF',
+              border: '1px solid #E4E4E7',
               borderRadius: 16,
               padding: 14,
               display: 'flex',
@@ -273,7 +273,7 @@ export default function App() {
               gap: 12,
               fontSize: 14,
               fontWeight: 700,
-              color: '#FAFAFA',
+              color: '#09090B',
               boxShadow: '0 20px 50px rgba(0,0,0,0.75)',
               zIndex: 50,
             }}
@@ -318,7 +318,7 @@ export default function App() {
             <br />
             <span style={{ color: '#E03B32' }}>Own your stats.</span>
           </h1>
-          <p style={{ marginTop: 20, fontSize: 17, color: '#A1A1AA', maxWidth: 440, lineHeight: 1.65 }}>
+          <p style={{ marginTop: 20, fontSize: 17, color: '#52525B', maxWidth: 440, lineHeight: 1.65 }}>
             A fast, dark-themed cricket scoring & tournament app built for local grounds, box leagues, and weekend
             matches.
           </p>
@@ -346,9 +346,9 @@ export default function App() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
-                background: '#121215',
-                color: '#FAFAFA',
-                border: '1px solid #27272A',
+                background: '#FFFFFF',
+                color: '#09090B',
+                border: '1px solid #E4E4E7',
                 padding: '13px 20px',
                 borderRadius: 12,
                 fontWeight: 700,
@@ -367,8 +367,8 @@ export default function App() {
               width: 286,
               height: 580,
               borderRadius: 42,
-              background: '#111114',
-              border: '6px solid #27272A',
+              background: '#FFFFFF',
+              border: '6px solid #E4E4E7',
               boxShadow: '0 30px 80px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.06)',
               position: 'relative',
               overflow: 'hidden',
@@ -387,7 +387,7 @@ export default function App() {
                 width: 90,
                 height: 22,
                 borderRadius: 999,
-                background: '#09090B',
+                background: '#F8FAFC',
                 zIndex: 3,
               }}
             />
@@ -413,7 +413,7 @@ export default function App() {
                 borderRadius: 999,
                 background: 'rgba(9, 9, 11, 0.72)',
                 border: '1px solid rgba(255,255,255,0.2)',
-                color: '#FAFAFA',
+                color: '#09090B',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -436,7 +436,7 @@ export default function App() {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18, marginBottom: 40 }}>
           {dbTournaments.length === 0 ? (
-            <div style={{ background: '#121215', border: '1px solid #27272A', borderRadius: 18, padding: 24, color: '#A1A1AA', fontSize: 14 }}>
+            <div style={{ background: '#FFFFFF', border: '1px solid #E4E4E7', borderRadius: 18, padding: 24, color: '#52525B', fontSize: 14 }}>
               No tournaments in database yet.
             </div>
           ) : (
@@ -485,7 +485,7 @@ export default function App() {
         <h2 style={{ fontSize: 24, fontWeight: 900, letterSpacing: -0.5, marginBottom: 18 }}>LIVE NEAR YOU</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
           {dbMatches.length === 0 ? (
-            <div style={{ background: '#121215', border: '1px solid #27272A', borderRadius: 18, padding: 24, color: '#A1A1AA', fontSize: 14 }}>
+            <div style={{ background: '#FFFFFF', border: '1px solid #E4E4E7', borderRadius: 18, padding: 24, color: '#52525B', fontSize: 14 }}>
               No matches in database yet.
             </div>
           ) : (
@@ -500,8 +500,8 @@ export default function App() {
                   key={m.id}
                   href={`/m/${m.id}`}
                   style={{
-                    background: '#121215',
-                    border: '1px solid #27272A',
+                    background: '#FFFFFF',
+                    border: '1px solid #E4E4E7',
                     borderRadius: 20,
                     padding: 20,
                     display: 'flex',
@@ -510,18 +510,18 @@ export default function App() {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: '#A1A1AA' }}>{m.venue || 'Local Ground'} • {m.format || 'T20'}</span>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#52525B' }}>{m.venue || 'Local Ground'} • {m.format || 'T20'}</span>
                     <span style={{ fontSize: 11, fontWeight: 900, color: '#E03B32', background: 'rgba(224, 59, 50, 0.14)', padding: '3px 10px', borderRadius: 999 }}>
                       ● {(m.status || 'upcoming').toUpperCase()}
                     </span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: 16, fontWeight: 900 }}>{t1}</span>
-                    <span style={{ fontSize: 16, fontWeight: 900, color: '#FAFAFA' }}>{s.runs ?? 0}/{s.wickets ?? 0} ({overs})</span>
+                    <span style={{ fontSize: 16, fontWeight: 900, color: '#09090B' }}>{s.runs ?? 0}/{s.wickets ?? 0} ({overs})</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: 16, fontWeight: 900, color: '#A1A1AA' }}>{t2}</span>
-                    <span style={{ fontSize: 14, fontWeight: 700, color: '#A1A1AA' }}>Yet to bat</span>
+                    <span style={{ fontSize: 16, fontWeight: 900, color: '#52525B' }}>{t2}</span>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: '#52525B' }}>Yet to bat</span>
                   </div>
                 </a>
               );
@@ -539,8 +539,8 @@ export default function App() {
               key={sec.id}
               id={sec.id}
               style={{
-                background: '#111114',
-                border: '1px solid #1F1F23',
+                background: '#FFFFFF',
+                border: '1px solid #E4E4E7',
                 borderRadius: 24,
                 padding: '36px 32px',
                 display: 'grid',
@@ -565,7 +565,7 @@ export default function App() {
                   <Icon size={16} /> {sec.badge}
                 </div>
                 <h2 style={{ fontSize: 28, fontWeight: 900, lineHeight: 1.15, marginBottom: 12 }}>{sec.title}</h2>
-                <p style={{ fontSize: 15, color: '#A1A1AA', lineHeight: 1.65 }}>{sec.desc}</p>
+                <p style={{ fontSize: 15, color: '#52525B', lineHeight: 1.65 }}>{sec.desc}</p>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -576,8 +576,8 @@ export default function App() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: 10,
-                      background: '#18181B',
-                      border: '1px solid #27272A',
+                      background: '#F1F5F9',
+                      border: '1px solid #E4E4E7',
                       borderRadius: 14,
                       padding: '14px 16px',
                       fontSize: 14,
@@ -597,7 +597,7 @@ export default function App() {
       {/* Minimal Footer */}
       <footer
         style={{
-          borderTop: '1px solid #1F1F23',
+          borderTop: '1px solid #E4E4E7',
           padding: '24px',
           maxWidth: 1080,
           margin: '0 auto',

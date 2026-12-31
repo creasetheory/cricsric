@@ -68,7 +68,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
   const columns = rows.length > 0 ? Object.keys(rows[0]) : [];
 
   return (
-    <div style={{ minHeight: '100vh', background: '#09090B', color: '#FAFAFA', padding: '24px' }}>
+    <div style={{ minHeight: '100vh', background: '#F8FAFC', color: '#09090B', padding: '24px' }}>
       <div style={{ maxWidth: 1160, margin: '0 auto' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28 }}>
@@ -80,9 +80,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
                 width: 38,
                 height: 38,
                 borderRadius: 19,
-                background: '#121215',
-                color: '#FAFAFA',
-                border: '1px solid #27272A',
+                background: '#FFFFFF',
+                color: '#09090B',
+                border: '1px solid #E4E4E7',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -128,9 +128,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
                   gap: 8,
                   padding: '10px 16px',
                   borderRadius: 12,
-                  border: active ? '1px solid #E03B32' : '1px solid #27272A',
-                  background: active ? 'rgba(224, 59, 50, 0.16)' : '#121215',
-                  color: active ? '#E03B32' : '#A1A1AA',
+                  border: active ? '1px solid #E03B32' : '1px solid #E4E4E7',
+                  background: active ? 'rgba(224, 59, 50, 0.16)' : '#FFFFFF',
+                  color: active ? '#E03B32' : '#52525B',
                   fontWeight: 800,
                   fontSize: 13,
                   cursor: 'pointer',
@@ -145,23 +145,23 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
         {/* Table Content */}
         <div
           style={{
-            background: '#121215',
-            border: '1px solid #27272A',
+            background: '#FFFFFF',
+            border: '1px solid #E4E4E7',
             borderRadius: 16,
             overflow: 'auto',
             padding: 16,
           }}
         >
           {loading ? (
-            <p style={{ color: '#A1A1AA', padding: 24, textAlign: 'center' }}>Loading {activeTable}...</p>
+            <p style={{ color: '#52525B', padding: 24, textAlign: 'center' }}>Loading {activeTable}...</p>
           ) : error ? (
             <p style={{ color: '#E03B32', padding: 24, textAlign: 'center', fontWeight: 700 }}>{error}</p>
           ) : rows.length === 0 ? (
-            <p style={{ color: '#A1A1AA', padding: 24, textAlign: 'center' }}>No rows found in `{activeTable}`.</p>
+            <p style={{ color: '#52525B', padding: 24, textAlign: 'center' }}>No rows found in `{activeTable}`.</p>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid #27272A', textAlign: 'left', color: '#A1A1AA' }}>
+                <tr style={{ borderBottom: '1px solid #E4E4E7', textAlign: 'left', color: '#52525B' }}>
                   {columns.map((col) => (
                     <th key={col} style={{ padding: '10px 12px', fontWeight: 800, whiteSpace: 'nowrap' }}>
                       {col}
@@ -171,7 +171,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
               </thead>
               <tbody>
                 {rows.map((row, idx) => (
-                  <tr key={idx} style={{ borderBottom: '1px solid #1F1F23' }}>
+                  <tr key={idx} style={{ borderBottom: '1px solid #E4E4E7' }}>
                     {columns.map((col) => {
                       const val = row[col];
                       const display =
@@ -181,7 +181,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
                           ? JSON.stringify(val).slice(0, 60)
                           : String(val);
                       return (
-                        <td key={col} style={{ padding: '10px 12px', color: '#FAFAFA', maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <td key={col} style={{ padding: '10px 12px', color: '#09090B', maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {display}
                         </td>
                       );

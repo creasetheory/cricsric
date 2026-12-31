@@ -1,12 +1,12 @@
 :root {
-  --bg: #09090b;
-  --surface: #121215;
-  --surface-elevated: #18181b;
-  --border: #27272a;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-elevated: #f1f5f9;
+  --border: #e4e4e7;
   --primary: #E03B32;
-  --primary-glow: rgba(224, 59, 50, 0.18);
-  --text: #fafafa;
-  --text-muted: #a1a1aa;
+  --primary-glow: rgba(224, 59, 50, 0.14);
+  --text: #09090b;
+  --text-muted: #52525b;
 }
 
 * {

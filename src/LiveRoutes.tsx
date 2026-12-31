@@ -55,7 +55,7 @@ export const LiveMatchPage: React.FC<{ matchId: string; mode: 'viewer' | 'overla
             display: 'flex',
             alignItems: 'center',
             gap: 24,
-            color: '#FAFAFA',
+            color: '#09090B',
           }}
         >
           <div>
@@ -65,7 +65,7 @@ export const LiveMatchPage: React.FC<{ matchId: string; mode: 'viewer' | 'overla
           <div style={{ fontSize: 32, fontWeight: 900, color: '#E03B32' }}>
             {teamCode} {runs}/{wickets}
           </div>
-          <div style={{ fontSize: 16, fontWeight: 700, color: '#A1A1AA' }}>({formatOvers(balls)} ov)</div>
+          <div style={{ fontSize: 16, fontWeight: 700, color: '#52525B' }}>({formatOvers(balls)} ov)</div>
         </div>
       </div>
     );
@@ -76,8 +76,8 @@ export const LiveMatchPage: React.FC<{ matchId: string; mode: 'viewer' | 'overla
       <div
         style={{
           minHeight: '100vh',
-          background: '#09090B',
-          color: '#FAFAFA',
+          background: '#F8FAFC',
+          color: '#09090B',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -93,7 +93,7 @@ export const LiveMatchPage: React.FC<{ matchId: string; mode: 'viewer' | 'overla
         <div style={{ fontSize: 'clamp(64px, 12vw, 120px)', fontWeight: 900, color: '#E03B32', lineHeight: 1 }}>
           {runs}/{wickets}
         </div>
-        <div style={{ fontSize: 28, fontWeight: 800, color: '#A1A1AA', marginTop: 16 }}>
+        <div style={{ fontSize: 28, fontWeight: 800, color: '#52525B', marginTop: 16 }}>
           {teamCode} • {formatOvers(balls)} Overs
         </div>
       </div>
@@ -101,19 +101,19 @@ export const LiveMatchPage: React.FC<{ matchId: string; mode: 'viewer' | 'overla
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#09090B', color: '#FAFAFA', padding: '48px 24px' }}>
-      <div style={{ maxWidth: 520, margin: '0 auto', background: '#121215', border: '1px solid #27272A', borderRadius: 24, padding: 28 }}>
+    <div style={{ minHeight: '100vh', background: '#F8FAFC', color: '#09090B', padding: '48px 24px' }}>
+      <div style={{ maxWidth: 520, margin: '0 auto', background: '#FFFFFF', border: '1px solid #E4E4E7', borderRadius: 24, padding: 28 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <span style={{ fontSize: 12, fontWeight: 800, color: '#E03B32' }}>
             <Radio size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} /> LIVE MATCH
           </span>
-          <span style={{ fontSize: 12, color: '#A1A1AA' }}>{match?.format || 'T20'}</span>
+          <span style={{ fontSize: 12, color: '#52525B' }}>{match?.format || 'T20'}</span>
         </div>
         <h1 style={{ fontSize: 24, fontWeight: 900, marginBottom: 16 }}>{title}</h1>
         <div style={{ fontSize: 44, fontWeight: 900, color: '#E03B32' }}>
           {teamCode} {runs}/{wickets}
         </div>
-        <div style={{ fontSize: 15, color: '#A1A1AA', marginBottom: 28 }}>
+        <div style={{ fontSize: 15, color: '#52525B', marginBottom: 28 }}>
           {formatOvers(balls)} overs • {match?.venue || 'Local Ground'}
         </div>
         <a
@@ -141,8 +141,8 @@ export const FallbackEntityPage: React.FC<{ kind: 'tournament' | 'team' | 'playe
   const Icon = kind === 'tournament' ? Trophy : Users;
   const label = kind === 'tournament' ? 'Tournament' : kind === 'team' ? 'Team Invite' : 'Player Profile';
   return (
-    <div style={{ minHeight: '100vh', background: '#09090B', color: '#FAFAFA', padding: '64px 24px' }}>
-      <div style={{ maxWidth: 460, margin: '0 auto', background: '#121215', border: '1px solid #27272A', borderRadius: 24, padding: 28, textAlign: 'center' }}>
+    <div style={{ minHeight: '100vh', background: '#F8FAFC', color: '#09090B', padding: '64px 24px' }}>
+      <div style={{ maxWidth: 460, margin: '0 auto', background: '#FFFFFF', border: '1px solid #E4E4E7', borderRadius: 24, padding: 28, textAlign: 'center' }}>
         <Icon size={36} color="#E03B32" style={{ marginBottom: 12 }} />
         <div style={{ fontSize: 12, fontWeight: 800, color: '#E03B32', letterSpacing: 1 }}>{label.toUpperCase()}</div>
         <h1 style={{ fontSize: 24, fontWeight: 900, margin: '8px 0 20px' }}>{decodeURIComponent(id)}</h1>
