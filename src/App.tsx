@@ -227,7 +227,7 @@ export default function App() {
           <img
             src="/header-logo.png"
             alt="cricsric"
-            style={{ height: 26, width: 'auto', objectFit: 'contain' }}
+            style={{ height: 26, width: 'auto', objectFit: 'contain', filter: 'brightness(0)' }}
           />
         </a>
 
