@@ -32,6 +32,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedUser, setSelectedUser] = useState<Record<string, any> | null>(null);
+  const [selectedTournament, setSelectedTournament] = useState<Record<string, any> | null>(null);
 
   const fetchTable = async (table: TableName) => {
     setLoading(true);
@@ -262,6 +263,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
                       {col}
                     </th>
                   ))}
+                  {activeTable === 'tournaments' && (
+                    <th style={{ padding: '10px 12px', fontWeight: 800, textAlign: 'right' }}>Actions</th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -290,6 +294,24 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
                         </td>
                       );
                     })}
+                    {activeTable === 'tournaments' && (
+                      <td style={{ padding: '10px 12px', textAlign: 'right' }}>
+                        <button
+                          onClick={() => setSelectedTournament(row)}
+                          title="View Tournament"
+                          style={{
+                            background: '#F1F5F9',
+                            border: '1px solid #E4E4E7',
+                            borderRadius: 8,
+                            padding: '6px 8px',
+                            cursor: 'pointer',
+                            color: '#09090B',
+                          }}
+                        >
+                          <Eye size={15} />
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -380,6 +402,62 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
                   <strong>{selectedUser.batting_hand}{selectedUser.bowling_style ? ` • ${selectedUser.bowling_style}` : ''}</strong>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Tournament Detail Popup Modal */}
+      {selectedTournament && (
+        <div
+          onClick={() => setSelectedTournament(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(9, 9, 11, 0.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 24,
+            zIndex: 100,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 420,
+              background: '#FFFFFF',
+              borderRadius: 24,
+              border: '1px solid #E4E4E7',
+              padding: 24,
+              boxShadow: '0 24px 60px rgba(0,0,0,0.25)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <span style={{ fontSize: 12, fontWeight: 800, color: '#E03B32', letterSpacing: 1 }}>
+                TOURNAMENT DETAILS
+              </span>
+              <button
+                onClick={() => setSelectedTournament(null)}
+                style={{ background: '#F1F5F9', border: 'none', borderRadius: 999, padding: 6, cursor: 'pointer' }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <h2 style={{ fontSize: 22, fontWeight: 900, marginBottom: 16 }}>{selectedTournament.title}</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 12px', background: '#F8FAFC', borderRadius: 12 }}>
+                <span style={{ color: '#52525B' }}>City</span>
+                <strong>{selectedTournament.city || '—'}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 12px', background: '#F8FAFC', borderRadius: 12 }}>
+                <span style={{ color: '#52525B' }}>Teams</span>
+                <strong>{selectedTournament.teams_count || 16}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 12px', background: '#F8FAFC', borderRadius: 12 }}>
+                <span style={{ color: '#52525B' }}>Format</span>
+                <strong>{selectedTournament.format || 'T20'}</strong>
+              </div>
             </div>
           </div>
         </div>
