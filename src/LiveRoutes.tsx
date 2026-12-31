@@ -139,28 +139,144 @@ export const LiveMatchPage: React.FC<{ matchId: string; mode: 'viewer' | 'overla
 
 export const FallbackEntityPage: React.FC<{ kind: 'tournament' | 'team' | 'player'; id: string }> = ({ kind, id }) => {
   const Icon = kind === 'tournament' ? Trophy : Users;
-  const label = kind === 'tournament' ? 'Tournament' : kind === 'team' ? 'Team Invite' : 'Player Profile';
+  const label = kind === 'tournament' ? 'Tournament' : kind === 'team' ? 'Join Team' : 'Player Profile';
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [joined, setJoined] = useState(false);
+  const [err, setErr] = useState('');
+
+  const handleJoinTeam = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !phone.trim() || !email.trim()) {
+      setErr('Name, Mobile Number, and Email are all mandatory.');
+      return;
+    }
+    setErr('');
+    const headers: Record<string, string> = {
+      apikey: SUPABASE_KEY,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates',
+    };
+    if (!SUPABASE_KEY.startsWith('sb_publishable_')) headers.Authorization = `Bearer ${SUPABASE_KEY}`;
+
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/profiles`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+          role: 'player',
+          player_details: { photoUrl: photoUrl.trim() || null, joinedTeam: decodeURIComponent(id) },
+        }),
+      });
+      setJoined(true);
+    } catch {
+      setErr('Could not join right now. Please try again.');
+    }
+  };
+
   return (
-    <div style={{ minHeight: '100vh', background: '#F8FAFC', color: '#09090B', padding: '64px 24px' }}>
-      <div style={{ maxWidth: 460, margin: '0 auto', background: '#FFFFFF', border: '1px solid #E4E4E7', borderRadius: 24, padding: 28, textAlign: 'center' }}>
-        <Icon size={36} color="#E03B32" style={{ marginBottom: 12 }} />
-        <div style={{ fontSize: 12, fontWeight: 800, color: '#E03B32', letterSpacing: 1 }}>{label.toUpperCase()}</div>
-        <h1 style={{ fontSize: 24, fontWeight: 900, margin: '8px 0 20px' }}>{decodeURIComponent(id)}</h1>
-        <a
-          href="/"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            background: '#E03B32',
-            color: '#FFFFFF',
-            padding: '12px 22px',
-            borderRadius: 12,
-            fontWeight: 800,
-          }}
-        >
-          <Smartphone size={17} /> Open in CricSric App
-        </a>
+    <div style={{ minHeight: '100vh', background: '#F8FAFC', color: '#09090B', padding: '48px 24px' }}>
+      <div style={{ maxWidth: 460, margin: '0 auto', background: '#FFFFFF', border: '1px solid #E4E4E7', borderRadius: 24, padding: 28 }}>
+        <div style={{ textAlign: 'center', marginBottom: 20 }}>
+          <Icon size={36} color="#E03B32" style={{ marginBottom: 10 }} />
+          <div style={{ fontSize: 12, fontWeight: 800, color: '#E03B32', letterSpacing: 1 }}>{label.toUpperCase()}</div>
+          <h1 style={{ fontSize: 22, fontWeight: 900, marginTop: 6 }}>
+            {kind === 'team' ? 'Join Squad on CricSric' : decodeURIComponent(id)}
+          </h1>
+        </div>
+
+        {kind === 'team' ? (
+          joined ? (
+            <div style={{ textAlign: 'center', padding: '16px 0' }}>
+              <div style={{ fontSize: 16, fontWeight: 800, color: '#16A34A', marginBottom: 16 }}>
+                You've joined the team!
+              </div>
+              <a
+                href="/"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  background: '#E03B32',
+                  color: '#FFFFFF',
+                  padding: '12px 22px',
+                  borderRadius: 12,
+                  fontWeight: 800,
+                }}
+              >
+                <Smartphone size={17} /> Download CricSric App
+              </a>
+            </div>
+          ) : (
+            <form onSubmit={handleJoinTeam} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <input
+                placeholder="Full Name *"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                style={{ padding: '11px 14px', borderRadius: 12, border: '1px solid #E4E4E7', fontSize: 14 }}
+              />
+              <input
+                placeholder="Mobile Number *"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                style={{ padding: '11px 14px', borderRadius: 12, border: '1px solid #E4E4E7', fontSize: 14 }}
+              />
+              <input
+                placeholder="Email Address *"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                style={{ padding: '11px 14px', borderRadius: 12, border: '1px solid #E4E4E7', fontSize: 14 }}
+              />
+              <input
+                placeholder="Profile Image URL (optional)"
+                value={photoUrl}
+                onChange={(e) => setPhotoUrl(e.target.value)}
+                style={{ padding: '11px 14px', borderRadius: 12, border: '1px solid #E4E4E7', fontSize: 14 }}
+              />
+              {err && <div style={{ color: '#E03B32', fontSize: 13, fontWeight: 700 }}>{err}</div>}
+              <button
+                type="submit"
+                style={{
+                  background: '#E03B32',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  padding: '13px 20px',
+                  borderRadius: 12,
+                  fontWeight: 800,
+                  fontSize: 15,
+                  cursor: 'pointer',
+                }}
+              >
+                Join Team
+              </button>
+            </form>
+          )
+        ) : (
+          <div style={{ textAlign: 'center' }}>
+            <a
+              href="/"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                background: '#E03B32',
+                color: '#FFFFFF',
+                padding: '12px 22px',
+                borderRadius: 12,
+                fontWeight: 800,
+              }}
+            >
+              <Smartphone size={17} /> Open in CricSric App
+            </a>
+          </div>
+        )}
       </div>
     </div>
   );
