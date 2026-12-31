@@ -173,6 +173,18 @@ export const FallbackEntityPage: React.FC<{ kind: 'tournament' | 'team' | 'playe
           player_details: { photoUrl: photoUrl.trim() || null, joinedTeam: decodeURIComponent(id) },
         }),
       });
+      const teamCode = encodeURIComponent(decodeURIComponent(id));
+      const tRes = await fetch(`${SUPABASE_URL}/rest/v1/teams?code=eq.${teamCode}&select=players`, { headers });
+      const tData = tRes.ok ? await tRes.json() : [];
+      if (Array.isArray(tData) && tData[0]) {
+        const existingPlayers = Array.isArray(tData[0].players) ? tData[0].players : [];
+        const updatedPlayers = [...existingPlayers, { name: name.trim(), phone: phone.trim(), role: 'Player' }];
+        await fetch(`${SUPABASE_URL}/rest/v1/teams?code=eq.${teamCode}`, {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ players: updatedPlayers }),
+        });
+      }
       setJoined(true);
     } catch {
       setErr('Could not join right now. Please try again.');
