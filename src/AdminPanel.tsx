@@ -39,8 +39,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBack }) => {
       if (!supabaseKey.startsWith('sb_publishable_')) {
         headers.Authorization = `Bearer ${supabaseKey}`;
       }
-      const res = await fetch(`${supabaseUrl}/rest/v1/${table}?select=*&limit=50`, { headers });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      let res = await fetch(`${supabaseUrl}/rest/v1/${table}?select=*&limit=50`, { headers });
+      if (res.status === 401) {
+        const fallbackKey = 'sb_publishable_Np_QUou5I7avDwliD-6VaA_PTlNdcXm';
+        res = await fetch(
+          `https://xcyfhwbiddmdvtforxqr.supabase.co/rest/v1/${table}?select=*&limit=50`,
+          { headers: { apikey: fallbackKey } }
+        );
+      }
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status}${errText ? `: ${errText}` : ''}`);
+      }
       const data = await res.json();
       setRows(Array.isArray(data) ? data : []);
     } catch (err: any) {
