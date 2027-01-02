@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, CheckCircle2, Menu, Radio, Sparkles, Trophy, Users, Smartphone, Volume2, VolumeX, X } from 'lucide-react';
 import { AdminPanel } from './AdminPanel';
+import { DashboardShell, LoginPage, ScorePadPage } from './Dashboard';
 import { FallbackEntityPage, LiveMatchPage } from './LiveRoutes';
 
 const SECTIONS = [
@@ -64,6 +65,14 @@ export default function App() {
   }, []);
 
   const path = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const navigate = (to: string) => {
+    window.history.pushState({}, '', to);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.location.href = to;
+  };
+  if (path === '/login') return <LoginPage onNavigate={navigate} />;
+  if (path.startsWith('/dashboard')) return <DashboardShell pathname={path} onNavigate={navigate} />;
+  if (path.startsWith('/score/')) return <ScorePadPage matchId={path.slice(7)} onNavigate={navigate} />;
   if (path.startsWith('/m/')) return <LiveMatchPage matchId={path.slice(3)} mode="viewer" />;
   if (path.startsWith('/overlay/')) return <LiveMatchPage matchId={path.slice(9)} mode="overlay" />;
   if (path.startsWith('/stadium/')) return <LiveMatchPage matchId={path.slice(9)} mode="stadium" />;
