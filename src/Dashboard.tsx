@@ -130,89 +130,149 @@ export function LoginPage({ onNavigate }: { onNavigate: (path: string) => void }
     }
   };
 
+  const inputStyle: React.CSSProperties = {
+    width: '100%',
+    padding: '12px 14px',
+    borderRadius: 12,
+    border: '1px solid #E5E7EB',
+    fontSize: 14,
+    outline: 'none',
+    boxSizing: 'border-box',
+  };
+
+  const btnStyle: React.CSSProperties = {
+    width: '100%',
+    padding: '13px 16px',
+    borderRadius: 12,
+    background: '#E50914',
+    color: '#FFFFFF',
+    fontWeight: 700,
+    fontSize: 14,
+    border: 'none',
+    cursor: 'pointer',
+  };
+
   return (
-    <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-      <div className="w-full max-w-md bg-white rounded-2xl border border-gray-200 p-8 shadow-sm">
+    <div
+      style={{
+        minHeight: '100vh',
+        background: '#F8F9FA',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 16,
+        fontFamily: "'Inter', system-ui, sans-serif",
+      }}
+    >
+      <div
+        style={{
+          width: '100%',
+          maxWidth: 420,
+          background: '#FFFFFF',
+          borderRadius: 20,
+          border: '1px solid #E5E7EB',
+          padding: 32,
+          boxShadow: '0 4px 20px rgba(0,0,0,0.04)',
+        }}
+      >
         <button
           onClick={() => onNavigate('/')}
-          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-900 mb-6"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            fontSize: 13,
+            fontWeight: 600,
+            color: '#6B7280',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            padding: 0,
+            marginBottom: 20,
+          }}
         >
-          <ArrowLeft className="w-4 h-4" /> Back to CricSric
+          <ArrowLeft size={15} /> Back to CricSric
         </button>
-        <div className="flex items-center gap-2 mb-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#E50914]" />
-          <span className="text-xl font-black tracking-tight text-gray-900">cricsric</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+          <span style={{ width: 9, height: 9, borderRadius: 999, background: '#E50914' }} />
+          <span style={{ fontSize: 20, fontWeight: 900, letterSpacing: '-0.5px', color: '#111111' }}>cricsric</span>
         </div>
 
         {needsOnboarding ? (
           <>
-            <h1 className="text-2xl font-extrabold text-gray-900 mb-1">Organizer / Scorer Setup</h1>
-            <p className="text-sm text-gray-500 mb-6">Complete your details to open your dashboard.</p>
-            <form onSubmit={saveOnboarding} className="space-y-4">
+            <h1 style={{ fontSize: 24, fontWeight: 800, color: '#111111', margin: '0 0 4px' }}>
+              Organizer / Scorer Setup
+            </h1>
+            <p style={{ fontSize: 13, color: '#6B7280', margin: '0 0 20px' }}>
+              Complete your details to open your dashboard.
+            </p>
+            <form onSubmit={saveOnboarding} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <input
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Full Name *"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#E50914]"
+                style={inputStyle}
               />
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="Mobile Number *"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#E50914]"
+                style={inputStyle}
               />
               <input
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="City (e.g., Lucknow) *"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#E50914]"
+                style={inputStyle}
               />
-              <div className="flex gap-2">
+              <div style={{ display: 'flex', gap: 8 }}>
                 {(['Organizer / Scorer', 'Player'] as const).map((r) => (
                   <button
                     key={r}
                     type="button"
                     onClick={() => setRole(r)}
-                    className={`flex-1 py-2.5 rounded-xl text-xs font-bold border transition ${
-                      role === r
-                        ? 'bg-[#E50914] text-white border-[#E50914]'
-                        : 'bg-white text-gray-700 border-gray-200'
-                    }`}
+                    style={{
+                      flex: 1,
+                      padding: '10px 12px',
+                      borderRadius: 12,
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      border: role === r ? '1px solid #E50914' : '1px solid #E5E7EB',
+                      background: role === r ? '#E50914' : '#FFFFFF',
+                      color: role === r ? '#FFFFFF' : '#374151',
+                    }}
                   >
                     {r}
                   </button>
                 ))}
               </div>
-              {error && <p className="text-xs font-semibold text-[#E50914]">{error}</p>}
-              <button
-                type="submit"
-                disabled={busy}
-                className="w-full py-3 rounded-xl bg-[#E50914] text-white font-bold text-sm hover:bg-red-700 transition disabled:opacity-50"
-              >
+              {error && <p style={{ fontSize: 12, fontWeight: 600, color: '#E50914', margin: 0 }}>{error}</p>}
+              <button type="submit" disabled={busy} style={btnStyle}>
                 {busy ? 'Saving...' : 'Continue to Dashboard →'}
               </button>
             </form>
           </>
         ) : (
           <>
-            <h1 className="text-2xl font-extrabold text-gray-900 mb-1">
+            <h1 style={{ fontSize: 24, fontWeight: 800, color: '#111111', margin: '0 0 4px' }}>
               {sent ? 'Enter 6-digit OTP' : 'Organizer & Scorer Sign In'}
             </h1>
-            <p className="text-sm text-gray-500 mb-6">
+            <p style={{ fontSize: 13, color: '#6B7280', margin: '0 0 20px' }}>
               {sent ? `We sent a code to ${email}` : 'Sign in with Email & OTP to access your dashboard.'}
             </p>
 
-            <form onSubmit={sent ? verifyOtp : sendOtp} className="space-y-4">
+            <form onSubmit={sent ? verifyOtp : sendOtp} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <input
                 type="email"
                 value={email}
                 disabled={sent}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#E50914]"
+                style={inputStyle}
               />
               {sent && (
                 <input
@@ -221,15 +281,11 @@ export function LoginPage({ onNavigate }: { onNavigate: (path: string) => void }
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
                   placeholder="6-digit OTP"
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm tracking-widest font-bold focus:outline-none focus:border-[#E50914]"
+                  style={{ ...inputStyle, letterSpacing: '0.2em', fontWeight: 700 }}
                 />
               )}
-              {error && <p className="text-xs font-semibold text-[#E50914]">{error}</p>}
-              <button
-                type="submit"
-                disabled={busy}
-                className="w-full py-3 rounded-xl bg-[#E50914] text-white font-bold text-sm hover:bg-red-700 transition disabled:opacity-50"
-              >
+              {error && <p style={{ fontSize: 12, fontWeight: 600, color: '#E50914', margin: 0 }}>{error}</p>}
+              <button type="submit" disabled={busy} style={btnStyle}>
                 {busy ? 'Please wait...' : sent ? 'Verify & Continue' : 'Send OTP'}
               </button>
             </form>
