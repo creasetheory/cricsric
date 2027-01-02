@@ -1,27 +1,63 @@
 import React from 'react';
 import { ArrowRight, CheckCircle2, Download, Radio, ShieldCheck, Smartphone, Trophy } from 'lucide-react';
 
+const fontBody = "'Inter', system-ui, -apple-system, sans-serif";
+const fontDisplay = "'Barlow Condensed', sans-serif";
+
 function Navbar({ active }: { active: '/' | '/about' | '/download' }) {
   return (
     <header
-      className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-gray-200"
-      style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
+      style={{
+        position: 'sticky',
+        top: 0,
+        zIndex: 40,
+        background: 'rgba(255,255,255,0.92)',
+        backdropFilter: 'blur(10px)',
+        borderBottom: '1px solid #E5E7EB',
+        fontFamily: fontBody,
+      }}
     >
-      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <a href="/" className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#E50914]" />
-          <span className="text-xl font-black tracking-tight text-[#111111]">cricsric</span>
+      <div
+        style={{
+          maxWidth: 1120,
+          margin: '0 auto',
+          padding: '0 24px',
+          height: 64,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <a href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
+          <span style={{ width: 10, height: 10, borderRadius: 999, background: '#E50914' }} />
+          <span style={{ fontSize: 21, fontWeight: 900, letterSpacing: '-0.5px', color: '#111111' }}>
+            cricsric
+          </span>
         </a>
-        <nav className="flex items-center gap-6 text-sm font-semibold text-gray-600">
-          <a href="/about" className={active === '/about' ? 'text-[#111111]' : 'hover:text-[#111111]'}>
+        <nav style={{ display: 'flex', alignItems: 'center', gap: 24, fontSize: 14, fontWeight: 600 }}>
+          <a
+            href="/about"
+            style={{ color: active === '/about' ? '#111111' : '#6B7280', textDecoration: 'none' }}
+          >
             About
           </a>
-          <a href="/download" className={active === '/download' ? 'text-[#111111]' : 'hover:text-[#111111]'}>
+          <a
+            href="/download"
+            style={{ color: active === '/download' ? '#111111' : '#6B7280', textDecoration: 'none' }}
+          >
             Download
           </a>
           <a
             href="/login"
-            className="px-4 py-2 rounded-full bg-[#E50914] text-white text-xs font-bold hover:bg-red-700 transition"
+            style={{
+              background: '#E50914',
+              color: '#FFFFFF',
+              padding: '8px 18px',
+              borderRadius: 999,
+              fontSize: 13,
+              fontWeight: 700,
+              textDecoration: 'none',
+            }}
           >
             Sign In
           </a>
@@ -33,81 +69,162 @@ function Navbar({ active }: { active: '/' | '/about' | '/download' }) {
 
 export function LandingPage() {
   return (
-    <div className="min-h-screen bg-white text-[#111111]" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div style={{ minHeight: '100vh', background: '#FFFFFF', color: '#111111', fontFamily: fontBody }}>
       <Navbar active="/" />
 
       {/* Hero */}
-      <section className="max-w-6xl mx-auto px-6 pt-20 pb-24 grid md:grid-cols-2 gap-12 items-center">
+      <section
+        style={{
+          maxWidth: 1120,
+          margin: '0 auto',
+          padding: '72px 24px 84px',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gap: 48,
+          alignItems: 'center',
+        }}
+      >
         <div>
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 text-[#E50914] text-xs font-bold tracking-wide uppercase mb-6">
-            <span className="w-2 h-2 rounded-full bg-[#E50914] animate-pulse" />
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '6px 12px',
+              borderRadius: 999,
+              background: '#FEF2F2',
+              color: '#E50914',
+              fontSize: 11,
+              fontWeight: 800,
+              letterSpacing: 0.8,
+              textTransform: 'uppercase',
+              marginBottom: 20,
+            }}
+          >
+            <span style={{ width: 7, height: 7, borderRadius: 999, background: '#E50914' }} />
             Grassroots Cricket · Live Scoring
           </span>
           <h1
-            className="text-5xl md:text-7xl font-extrabold tracking-tight leading-[0.95] text-[#111111] mb-6"
-            style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
+            style={{
+              fontFamily: fontDisplay,
+              fontSize: 'clamp(48px, 6vw, 72px)',
+              fontWeight: 800,
+              lineHeight: 0.95,
+              letterSpacing: '-0.5px',
+              margin: '0 0 20px',
+              color: '#111111',
+            }}
           >
             EVERY BALL.
             <br />
             LIVE TO THE WORLD.
           </h1>
-          <p className="text-base md:text-lg text-gray-600 leading-relaxed max-w-lg mb-8">
+          <p style={{ fontSize: 17, color: '#4B5563', lineHeight: 1.6, maxWidth: 460, margin: '0 0 28px' }}>
             Fast, offline-ready ball-by-ball scoring built for local matches and tournaments—with instant shareable
             scorecards.
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
             <a
               href="/login"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#E50914] text-white font-bold text-sm hover:bg-red-700 transition"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '14px 26px',
+                borderRadius: 999,
+                background: '#E50914',
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: 14,
+                textDecoration: 'none',
+              }}
             >
-              Start Scoring Free <ArrowRight className="w-4 h-4" />
+              Start Scoring Free <ArrowRight size={16} />
             </a>
             <a
               href="/download"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-gray-300 text-[#111111] font-bold text-sm hover:border-gray-900 transition"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '14px 26px',
+                borderRadius: 999,
+                border: '1px solid #D1D5DB',
+                color: '#111111',
+                fontWeight: 700,
+                fontSize: 14,
+                textDecoration: 'none',
+              }}
             >
-              <Download className="w-4 h-4" /> Download App
+              <Download size={16} /> Download App
             </a>
           </div>
         </div>
 
-        {/* Minimal Broadcast Card Mockup */}
-        <div className="bg-[#F8F9FA] border border-gray-200 rounded-3xl p-8">
-          <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-5">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 text-[#E50914] text-[11px] font-bold">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E50914]" /> LIVE · T10
-              </span>
-              <span className="text-xs font-medium text-gray-400">Green Park Ground</span>
-            </div>
-            <div className="flex items-baseline justify-between mb-2">
+        {/* Broadcast Card Preview */}
+        <div style={{ background: '#F8F9FA', border: '1px solid #E5E7EB', borderRadius: 24, padding: 28 }}>
+          <div
+            style={{
+              background: '#FFFFFF',
+              border: '1px solid #E5E7EB',
+              borderRadius: 18,
+              padding: 24,
+              boxShadow: '0 4px 20px rgba(0,0,0,0.04)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
               <span
-                className="text-2xl font-bold tracking-wide"
-                style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '4px 10px',
+                  borderRadius: 999,
+                  background: '#FEF2F2',
+                  color: '#E50914',
+                  fontSize: 11,
+                  fontWeight: 800,
+                }}
               >
-                INXI
+                <span style={{ width: 6, height: 6, borderRadius: 999, background: '#E50914' }} />
+                LIVE · T10
               </span>
+              <span style={{ fontSize: 12, color: '#9CA3AF', fontWeight: 500 }}>Green Park Ground</span>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 8 }}>
+              <span style={{ fontFamily: fontDisplay, fontSize: 26, fontWeight: 700, letterSpacing: 0.6 }}>INXI</span>
               <span
-                className="text-4xl font-extrabold"
-                style={{ fontFamily: "'Barlow Condensed', sans-serif", fontVariantNumeric: 'tabular-nums' }}
+                style={{
+                  fontFamily: fontDisplay,
+                  fontSize: 40,
+                  fontWeight: 800,
+                  fontVariantNumeric: 'tabular-nums',
+                }}
               >
-                112/4 <span className="text-lg font-bold text-gray-400">(8.2)</span>
+                112/4 <span style={{ fontSize: 18, color: '#9CA3AF', fontWeight: 700 }}>(8.2)</span>
               </span>
             </div>
-            <div className="text-xs font-semibold text-[#E50914] mb-5">Need 18 runs in 10 balls · RRR 10.80</div>
-            <div className="flex gap-2">
+            <div style={{ fontSize: 13, fontWeight: 600, color: '#E50914', marginBottom: 18 }}>
+              Need 18 runs in 10 balls · RRR 10.80
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
               {['1', '4', '0', '6', 'W', '2'].map((b, i) => (
                 <span
                   key={i}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
-                    b === 'W'
-                      ? 'bg-[#E50914] text-white'
-                      : b === '6'
-                        ? 'bg-green-100 text-green-700'
-                        : b === '4'
-                          ? 'bg-blue-100 text-blue-700'
-                          : 'bg-gray-100 text-gray-700'
-                  }`}
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 999,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    background:
+                      b === 'W' ? '#E50914' : b === '6' ? '#DCFCE7' : b === '4' ? '#DBEAFE' : '#F3F4F6',
+                    color: b === 'W' ? '#FFFFFF' : b === '6' ? '#15803D' : b === '4' ? '#1D4ED8' : '#374151',
+                  }}
                 >
                   {b}
                 </span>
@@ -117,37 +234,59 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 3-Step Minimal Strip */}
-      <section className="border-t border-gray-200 bg-[#F8F9FA]">
-        <div className="max-w-6xl mx-auto px-6 py-16 grid md:grid-cols-3 gap-8">
+      {/* 3-Step Strip */}
+      <section style={{ borderTop: '1px solid #E5E7EB', background: '#F8F9FA', padding: '64px 24px' }}>
+        <div
+          style={{
+            maxWidth: 1120,
+            margin: '0 auto',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gap: 24,
+          }}
+        >
           {[
             { step: '01', title: 'Create Team or Tournament', desc: 'Add squads in seconds or invite players via link.' },
             { step: '02', title: 'Score Ball-by-Ball', desc: 'Works offline on the boundary with one-tap undo.' },
             { step: '03', title: 'Share Live Link', desc: 'Spectators watch live scores on any phone browser.' },
           ].map((item) => (
-            <div key={item.step} className="bg-white border border-gray-200 rounded-2xl p-6">
-              <div
-                className="text-2xl font-extrabold text-[#E50914] mb-2"
-                style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-              >
+            <div
+              key={item.step}
+              style={{
+                background: '#FFFFFF',
+                border: '1px solid #E5E7EB',
+                borderRadius: 18,
+                padding: 24,
+              }}
+            >
+              <div style={{ fontFamily: fontDisplay, fontSize: 28, fontWeight: 800, color: '#E50914', marginBottom: 8 }}>
                 {item.step}
               </div>
-              <h3 className="font-bold text-base mb-1">{item.title}</h3>
-              <p className="text-sm text-gray-500">{item.desc}</p>
+              <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px' }}>{item.title}</h3>
+              <p style={{ fontSize: 14, color: '#6B7280', margin: 0, lineHeight: 1.5 }}>{item.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-gray-200 py-8 px-6 text-xs text-gray-500">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <footer style={{ borderTop: '1px solid #E5E7EB', padding: '28px 24px', fontSize: 12, color: '#6B7280' }}>
+        <div
+          style={{
+            maxWidth: 1120,
+            margin: '0 auto',
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            gap: 16,
+          }}
+        >
           <span>© 2027 CricSric. Everything Cricket.</span>
-          <div className="flex gap-5">
-            <a href="/about" className="hover:text-gray-900">About</a>
-            <a href="/download" className="hover:text-gray-900">Download</a>
-            <a href="/privacy" className="hover:text-gray-900">Privacy</a>
-            <a href="/terms" className="hover:text-gray-900">Terms</a>
+          <div style={{ display: 'flex', gap: 20 }}>
+            <a href="/about" style={{ color: '#6B7280', textDecoration: 'none' }}>About</a>
+            <a href="/download" style={{ color: '#6B7280', textDecoration: 'none' }}>Download</a>
+            <a href="/privacy" style={{ color: '#6B7280', textDecoration: 'none' }}>Privacy</a>
+            <a href="/terms" style={{ color: '#6B7280', textDecoration: 'none' }}>Terms</a>
           </div>
         </div>
       </footer>
@@ -157,21 +296,26 @@ export function LandingPage() {
 
 export function AboutPage() {
   return (
-    <div className="min-h-screen bg-white text-[#111111]" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div style={{ minHeight: '100vh', background: '#FFFFFF', color: '#111111', fontFamily: fontBody }}>
       <Navbar active="/about" />
-      <main className="max-w-4xl mx-auto px-6 py-20">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#E50914]">About CricSric</span>
-        <h1
-          className="text-5xl font-extrabold mt-2 mb-6"
-          style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-        >
+      <main style={{ maxWidth: 880, margin: '0 auto', padding: '72px 24px' }}>
+        <span style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1, color: '#E50914' }}>
+          About CricSric
+        </span>
+        <h1 style={{ fontFamily: fontDisplay, fontSize: 48, fontWeight: 800, margin: '8px 0 18px' }}>
           BUILT FOR GRASSROOTS CRICKET.
         </h1>
-        <p className="text-base text-gray-600 leading-relaxed mb-12">
+        <p style={{ fontSize: 16, color: '#4B5563', lineHeight: 1.65, marginBottom: 44 }}>
           CricSric gives local clubs, street tournaments, and weekend leagues the same live scoring, verified career
           stats, and broadcast-grade scorecards as international cricket.
         </p>
-        <div className="grid sm:grid-cols-3 gap-6">
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+            gap: 20,
+          }}
+        >
           {[
             { icon: Radio, title: 'Offline-First Scoring', desc: 'Score every delivery even without mobile signal.' },
             { icon: Trophy, title: 'Automated NRR & Points', desc: 'Instant tournament tables and leaderboards.' },
@@ -179,10 +323,13 @@ export function AboutPage() {
           ].map((f) => {
             const Icon = f.icon;
             return (
-              <div key={f.title} className="p-6 rounded-2xl border border-gray-200 bg-[#F8F9FA]">
-                <Icon className="w-6 h-6 text-[#E50914] mb-3" />
-                <h3 className="font-bold text-sm mb-1">{f.title}</h3>
-                <p className="text-xs text-gray-500">{f.desc}</p>
+              <div
+                key={f.title}
+                style={{ padding: 24, borderRadius: 18, border: '1px solid #E5E7EB', background: '#F8F9FA' }}
+              >
+                <Icon size={22} color="#E50914" style={{ marginBottom: 12 }} />
+                <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 6px' }}>{f.title}</h3>
+                <p style={{ fontSize: 13, color: '#6B7280', margin: 0 }}>{f.desc}</p>
               </div>
             );
           })}
@@ -194,37 +341,57 @@ export function AboutPage() {
 
 export function DownloadPage() {
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#111111]" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div style={{ minHeight: '100vh', background: '#F8F9FA', color: '#111111', fontFamily: fontBody }}>
       <Navbar active="/download" />
-      <main className="max-w-xl mx-auto px-6 py-20 text-center">
-        <div className="bg-white border border-gray-200 rounded-3xl p-10">
-          <div className="w-14 h-14 rounded-2xl bg-red-50 text-[#E50914] flex items-center justify-center mx-auto mb-5">
-            <Smartphone className="w-7 h-7" />
-          </div>
-          <h1
-            className="text-4xl font-extrabold mb-3"
-            style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
+      <main style={{ maxWidth: 480, margin: '0 auto', padding: '72px 24px', textAlign: 'center' }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 24, padding: 36 }}>
+          <div
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 16,
+              background: '#FEF2F2',
+              color: '#E50914',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 20px',
+            }}
           >
+            <Smartphone size={26} />
+          </div>
+          <h1 style={{ fontFamily: fontDisplay, fontSize: 38, fontWeight: 800, margin: '0 0 10px' }}>
             DOWNLOAD CRICSRIC
           </h1>
-          <p className="text-sm text-gray-600 mb-8">
+          <p style={{ fontSize: 14, color: '#6B7280', lineHeight: 1.55, margin: '0 0 24px' }}>
             Get the Android app for offline ball-by-ball scoring, GPS nearby matches, and instant WhatsApp scorecard
             sharing.
           </p>
-          <div className="space-y-3 text-left max-w-xs mx-auto mb-8 text-xs text-gray-600">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#E50914]" /> Offline-first SQLite ball queue
+          <div style={{ textAlign: 'left', maxWidth: 260, margin: '0 auto 28px', fontSize: 13, color: '#4B5563' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <CheckCircle2 size={16} color="#E50914" /> Offline-first SQLite ball queue
             </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#E50914]" /> Deep links open matches directly
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <CheckCircle2 size={16} color="#E50914" /> Deep links open matches directly
             </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#E50914]" /> Free for players & organizers
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <CheckCircle2 size={16} color="#E50914" /> Free for players & organizers
             </div>
           </div>
           <a
             href="/login"
-            className="inline-flex items-center justify-center gap-2 w-full py-3.5 rounded-full bg-[#E50914] text-white font-bold text-sm hover:bg-red-700 transition"
+            style={{
+              display: 'inline-block',
+              width: '100%',
+              padding: '14px 20px',
+              borderRadius: 999,
+              background: '#E50914',
+              color: '#FFFFFF',
+              fontWeight: 700,
+              fontSize: 14,
+              textDecoration: 'none',
+              boxSizing: 'border-box',
+            }}
           >
             Or Score Directly on Web →
           </a>
