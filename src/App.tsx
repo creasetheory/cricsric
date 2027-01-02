@@ -284,22 +284,9 @@ export default function App() {
           />
         </a>
 
-        <nav className="desktop-nav" style={{ fontSize: 14, fontWeight: 700, color: '#52525B' }}>
-          <a href="/matches">Matches</a>
-          <a href="/tournaments">Tournaments</a>
-          <a
-            href="#download"
-            style={{
-              background: '#09090B',
-              color: '#F8FAFC',
-              padding: '8px 16px',
-              borderRadius: 999,
-              fontWeight: 800,
-              fontSize: 13,
-            }}
-          >
-            Get App
-          </a>
+        <nav className="desktop-nav" style={{ fontSize: 14, fontWeight: 700, color: '#52525B', fontFamily: "'Inter', system-ui, sans-serif" }}>
+          <a href="#about">About</a>
+          <a href="#download">Download</a>
           <a
             href="/login"
             style={{
