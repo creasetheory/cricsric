@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, CheckCircle2, Menu, Radio, Sparkles, Trophy, Users, Smartphone, Volume2, VolumeX, X } from 'lucide-react';
 import { AdminPanel } from './AdminPanel';
 import { DashboardShell, LoginPage, ScorePadPage } from './Dashboard';
+import { AboutPage, DownloadPage, LandingPage } from './LandingPages';
 import { FallbackEntityPage, LiveMatchPage } from './LiveRoutes';
 
 const SECTIONS = [
@@ -70,6 +71,9 @@ export default function App() {
     window.dispatchEvent(new PopStateEvent('popstate'));
     window.location.href = to;
   };
+  if (path === '/') return <LandingPage />;
+  if (path === '/about') return <AboutPage />;
+  if (path === '/download' || path === '/matches' || path === '/tournaments') return <DownloadPage />;
   if (path === '/login') return <LoginPage onNavigate={navigate} />;
   if (path.startsWith('/dashboard')) return <DashboardShell pathname={path} onNavigate={navigate} />;
   if (path.startsWith('/score/')) return <ScorePadPage matchId={path.slice(7)} onNavigate={navigate} />;
