@@ -33,6 +33,11 @@ export function LoginPage({ onNavigate }: { onNavigate: (path: string) => void }
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [sent, setSent] = useState(false);
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [city, setCity] = useState('Lucknow');
+  const [phone, setPhone] = useState('');
+  const [role, setRole] = useState<'Organizer / Scorer' | 'Player'>('Organizer / Scorer');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -73,9 +78,53 @@ export function LoginPage({ onNavigate }: { onNavigate: (path: string) => void }
       if (!res.ok || !data.access_token) throw new Error(data.error_description || 'Invalid OTP');
       localStorage.setItem('cricsric_token', data.access_token);
       localStorage.setItem('cricsric_email', email.trim());
-      onNavigate(nextPath);
+      if (data.user?.id) localStorage.setItem('cricsric_uid', data.user.id);
+
+      // Check if profile already exists
+      const profRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/profiles?id=eq.${data.user?.id}&select=id,name,city`,
+        { headers: sbHeaders(data.access_token) }
+      );
+      const profRows = profRes.ok ? await profRes.json() : [];
+      if (Array.isArray(profRows) && profRows.length > 0 && profRows[0].name) {
+        onNavigate(nextPath);
+      } else {
+        setNeedsOnboarding(true);
+      }
     } catch (err: any) {
       setError(err.message || 'Verification failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveOnboarding = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fullName.trim() || !city.trim() || !phone.trim()) {
+      return setError('Full Name, City, and Mobile Number are required.');
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const token = localStorage.getItem('cricsric_token') || undefined;
+      const uid = localStorage.getItem('cricsric_uid');
+      const username = fullName.trim().toLowerCase().replace(/[^a-z0-9]/g, '') || 'organizer';
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles`, {
+        method: 'POST',
+        headers: { ...sbHeaders(token), Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify({
+          ...(uid ? { id: uid } : {}),
+          name: fullName.trim(),
+          username,
+          city: city.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+        }),
+      });
+      if (!res.ok) throw new Error('Could not save profile');
+      onNavigate(nextPath);
+    } catch (err: any) {
+      setError(err.message || 'Failed to save details');
     } finally {
       setBusy(false);
     }
@@ -94,41 +143,98 @@ export function LoginPage({ onNavigate }: { onNavigate: (path: string) => void }
           <span className="w-2.5 h-2.5 rounded-full bg-[#E50914]" />
           <span className="text-xl font-black tracking-tight text-gray-900">cricsric</span>
         </div>
-        <h1 className="text-2xl font-extrabold text-gray-900 mb-1">
-          {sent ? 'Enter 6-digit OTP' : 'Sign in to Score'}
-        </h1>
-        <p className="text-sm text-gray-500 mb-6">
-          {sent ? `We sent a code to ${email}` : 'Access your Organizer & Scorer Dashboard.'}
-        </p>
 
-        <form onSubmit={sent ? verifyOtp : sendOtp} className="space-y-4">
-          <input
-            type="email"
-            value={email}
-            disabled={sent}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#E50914]"
-          />
-          {sent && (
-            <input
-              type="text"
-              maxLength={6}
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              placeholder="6-digit OTP"
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm tracking-widest font-bold focus:outline-none focus:border-[#E50914]"
-            />
-          )}
-          {error && <p className="text-xs font-semibold text-[#E50914]">{error}</p>}
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full py-3 rounded-xl bg-[#E50914] text-white font-bold text-sm hover:bg-red-700 transition disabled:opacity-50"
-          >
-            {busy ? 'Please wait...' : sent ? 'Verify & Continue' : 'Send OTP'}
-          </button>
-        </form>
+        {needsOnboarding ? (
+          <>
+            <h1 className="text-2xl font-extrabold text-gray-900 mb-1">Organizer / Scorer Setup</h1>
+            <p className="text-sm text-gray-500 mb-6">Complete your details to open your dashboard.</p>
+            <form onSubmit={saveOnboarding} className="space-y-4">
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Full Name *"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#E50914]"
+              />
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="Mobile Number *"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#E50914]"
+              />
+              <input
+                type="text"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder="City (e.g., Lucknow) *"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#E50914]"
+              />
+              <div className="flex gap-2">
+                {(['Organizer / Scorer', 'Player'] as const).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setRole(r)}
+                    className={`flex-1 py-2.5 rounded-xl text-xs font-bold border transition ${
+                      role === r
+                        ? 'bg-[#E50914] text-white border-[#E50914]'
+                        : 'bg-white text-gray-700 border-gray-200'
+                    }`}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+              {error && <p className="text-xs font-semibold text-[#E50914]">{error}</p>}
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full py-3 rounded-xl bg-[#E50914] text-white font-bold text-sm hover:bg-red-700 transition disabled:opacity-50"
+              >
+                {busy ? 'Saving...' : 'Continue to Dashboard →'}
+              </button>
+            </form>
+          </>
+        ) : (
+          <>
+            <h1 className="text-2xl font-extrabold text-gray-900 mb-1">
+              {sent ? 'Enter 6-digit OTP' : 'Organizer & Scorer Sign In'}
+            </h1>
+            <p className="text-sm text-gray-500 mb-6">
+              {sent ? `We sent a code to ${email}` : 'Sign in with Email & OTP to access your dashboard.'}
+            </p>
+
+            <form onSubmit={sent ? verifyOtp : sendOtp} className="space-y-4">
+              <input
+                type="email"
+                value={email}
+                disabled={sent}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#E50914]"
+              />
+              {sent && (
+                <input
+                  type="text"
+                  maxLength={6}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  placeholder="6-digit OTP"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm tracking-widest font-bold focus:outline-none focus:border-[#E50914]"
+                />
+              )}
+              {error && <p className="text-xs font-semibold text-[#E50914]">{error}</p>}
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full py-3 rounded-xl bg-[#E50914] text-white font-bold text-sm hover:bg-red-700 transition disabled:opacity-50"
+              >
+                {busy ? 'Please wait...' : sent ? 'Verify & Continue' : 'Send OTP'}
+              </button>
+            </form>
+          </>
+        )}
       </div>
     </div>
   );
