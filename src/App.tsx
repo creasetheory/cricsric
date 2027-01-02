@@ -300,6 +300,19 @@ export default function App() {
           >
             Get App
           </a>
+          <a
+            href="/login"
+            style={{
+              background: '#E50914',
+              color: '#FFFFFF',
+              padding: '8px 16px',
+              borderRadius: 999,
+              fontWeight: 800,
+              fontSize: 13,
+            }}
+          >
+            Sign In
+          </a>
         </nav>
 
         <button
